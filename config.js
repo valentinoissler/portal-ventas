@@ -6,8 +6,8 @@
 //  NUNCA pongas acá la "Secret key" (sb_secret_...) ni la "service_role".
 // =====================================================================
 window.PORTAL_CONFIG = {
-  SUPABASE_URL: "PEGAR_ACA_LA_PROJECT_URL",
-  SUPABASE_KEY: "PEGAR_ACA_LA_PUBLISHABLE_KEY",
+  SUPABASE_URL: "https://mlhssyzfjrirebzylryz.supabase.co",
+  SUPABASE_KEY: "sb_publishable_0GSo3jkPzp4kzPPC2pnuRQ_Onl62d5o",
 
   // Lugares de retiro que aparecen en el formulario (podés editarlos)
   LUGARES_RETIRO: [
