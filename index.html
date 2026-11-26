@@ -1,0 +1,1596 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14161b">
+<title>Qüinton · Portal de ventas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c8f031'/%3E%3Cpath d='M36 8 18 36h12l-4 20 20-30H34z' fill='%2314161b'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#14161b; --ink-2:#434955; --mute:#6c7383; --line:#dde1e8; --line-2:#eaedf2;
+  --bg:#f2f3f6; --card:#fff; --volt:#c8f031; --link:#1d56cc;
+  --ok:#0f6a35; --ok-bg:#e0f3e6; --warn:#7f4d00; --warn-bg:#fff0d2; --bad:#b0261c; --bad-bg:#fde6e3;
+  --info:#1c4aad; --info-bg:#e6edfc; --soft:#edf0f4;
+  --r:14px; --sh:0 1px 2px rgba(20,22,27,.06),0 4px 14px rgba(20,22,27,.05);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+body.noscroll{overflow:hidden}
+[hidden]{display:none!important}
+h1{font-size:22px;line-height:1.2;margin:4px 0 14px;letter-spacing:-.2px}
+h2{font-size:17px;margin:0 0 12px}
+h3{font-size:13px;margin:20px 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.5px}
+p{margin:0 0 10px}
+a{color:var(--link)}
+.muted{color:var(--mute)}
+small,.hint{color:var(--mute);font-size:13.5px;display:block;margin-top:4px}
+.hint{margin:0 0 12px}
+
+/* ---------- encabezado ---------- */
+#header{position:sticky;top:0;z-index:30;background:var(--ink);color:#fff;padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;max-width:760px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;letter-spacing:.2px;min-width:0}
+.brand b{color:var(--volt)}
+.brand em{font-style:normal;color:#a3aab8;font-weight:500;font-size:13px;white-space:nowrap}
+.who{background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;max-width:44vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:0 12px 10px;max-width:760px;margin:0 auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border:0;background:transparent;color:#c6ccd7;font:inherit;font-size:14.5px;font-weight:650;padding:8px 13px;border-radius:999px;white-space:nowrap;cursor:pointer}
+.tabs button.on{background:var(--volt);color:var(--ink)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#ff5246;color:#fff;font-size:12px;line-height:20px;text-align:center;font-weight:700}
+.badge:empty{display:none}
+main{max-width:760px;margin:0 auto;padding:16px 16px calc(48px + env(safe-area-inset-bottom))}
+
+/* ---------- formularios ---------- */
+.card{background:var(--card);border:1px solid var(--line-2);border-radius:var(--r);padding:16px;margin:0 0 14px;box-shadow:var(--sh)}
+.field{display:block;margin:0 0 12px;min-width:0}
+.field>span{display:block;font-size:14px;font-weight:650;margin:0 0 6px;color:var(--ink-2)}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{
+  width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;
+  padding:11px 12px;min-height:46px;-webkit-appearance:none;appearance:none;margin:0}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236c7383' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px!important}
+textarea{min-height:84px;resize:vertical}
+input[type=file]{width:100%;font-size:14px;padding:10px;border:1px dashed var(--line);border-radius:10px;background:#fafbfc}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)!important;box-shadow:0 0 0 3px rgba(200,240,49,.6)}
+.invalid input,.invalid select,.invalid textarea,.seg.invalid{border-color:var(--bad)!important;background-color:#fff8f7}
+.seg.invalid{box-shadow:0 0 0 2px var(--bad)}
+.money{position:relative}
+.money::before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:600;pointer-events:none}
+.money input{padding-left:28px!important;font-variant-numeric:tabular-nums}
+.money.usd::before{content:"US$"}
+.money.usd input{padding-left:44px!important}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+@media (max-width:370px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.grid2.cobro{grid-template-columns:minmax(0,1fr)}}
+.check{display:flex;align-items:center;gap:10px;padding:8px 0;font-weight:650;cursor:pointer;-webkit-user-select:none;user-select:none}
+.check input{width:22px;height:22px;margin:0;flex:0 0 auto;accent-color:var(--ink)}
+.seg{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin:0 0 14px;border:1px solid transparent}
+.seg label{flex:1;position:relative;min-width:0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:10px 6px;border-radius:9px;font-weight:650;font-size:15px;color:var(--ink-2);cursor:pointer}
+.seg input:checked+span{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.seg input:focus-visible+span{outline:2px solid var(--ink)}
+.sub{border-left:3px solid var(--volt);padding:4px 0 2px 12px;margin:2px 0 12px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;font-weight:700;margin:6px 0 12px;text-transform:uppercase;letter-spacing:.5px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.filebox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soft);border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:14px}
+
+/* ---------- botones ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;font-size:16px;background:var(--ink);color:#fff;cursor:pointer;min-height:48px;text-decoration:none;text-align:center}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:#fff;color:var(--bad);border:1px solid #efc3be}
+.btn.dangerfill{background:var(--bad);color:#fff}
+.btn.sm{min-height:38px;padding:7px 12px;font-size:14px;border-radius:10px}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.55;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns .btn{flex:1 1 auto}
+.btns.col{flex-direction:column}
+.link{background:none;border:0;color:var(--link);font:inherit;font-weight:650;padding:8px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+label.btn input[type=file]{display:none}
+.spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- avisos ---------- */
+.alert{border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:15px}
+.alert ul{margin:6px 0 0;padding-left:18px}
+.alert.bad{background:var(--bad-bg);color:var(--bad)}
+.alert.ok{background:var(--ok-bg);color:var(--ok)}
+.alert.info{background:var(--info-bg);color:var(--info)}
+.alert.warn{background:var(--warn-bg);color:var(--warn)}
+.note{font-size:14px;border-radius:10px;padding:9px 12px;margin:2px 0 8px;font-weight:600}
+.note.ok{background:var(--ok-bg);color:var(--ok)}
+.note.warn{background:var(--warn-bg);color:var(--warn)}
+.note.info{background:var(--info-bg);color:var(--info)}
+
+/* ---------- listas ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--ink-2);white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.chip.bad{background:var(--bad-bg);color:var(--bad)}
+.chip.info{background:var(--info-bg);color:var(--info)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{background:#fff;border:1px solid var(--line-2);border-radius:var(--r);padding:12px 14px;box-shadow:var(--sh);cursor:pointer;outline:none}
+.item:focus-visible{box-shadow:0 0 0 3px rgba(200,240,49,.8)}
+.item-top{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute);flex-wrap:wrap}
+.item-top .amt{margin-left:auto;color:var(--ink);font-weight:750;font-size:15px;font-variant-numeric:tabular-nums}
+.pid{font-weight:750;color:var(--ink-2)}
+.item-main{margin-top:3px;font-size:15.5px;overflow-wrap:anywhere}
+.item-extra{font-size:14px;color:var(--ink-2);margin-top:8px;overflow-wrap:anywhere;background:var(--soft);border-radius:10px;padding:8px 10px}
+.item-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sec-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 10px}
+.sec-title h2{margin:0}
+.count{font-size:14px;margin:0 0 10px}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:var(--r);padding:20px;text-align:center;color:var(--mute)}
+.loading{padding:24px;text-align:center;color:var(--mute)}
+.mesnav{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.mesnav input{flex:1;text-align:center;min-width:0}
+.mesnav .btn{min-width:48px;padding:0;font-size:20px}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 12px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.rowline{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line-2)}
+.rowline:first-child{border-top:0}
+.rowline .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.perfil-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+
+/* ---------- ventana de detalle ---------- */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(14,16,20,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:0 16px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media (min-width:700px){.overlay{align-items:center}.sheet{border-radius:18px;max-height:86vh}}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;background:#fff;padding:14px 0 8px;z-index:2}
+.sheet-head h2{margin:0}
+.x{border:0;background:var(--soft);width:38px;height:38px;border-radius:50%;font-size:17px;cursor:pointer;flex:0 0 auto;color:var(--ink)}
+dl.kv{display:grid;grid-template-columns:minmax(92px,36%) minmax(0,1fr);gap:7px 12px;margin:0;font-size:15px}
+dl.kv dt{color:var(--mute)}
+dl.kv dd{margin:0;overflow-wrap:anywhere}
+.adminbox{background:var(--soft);border-radius:14px;padding:14px;margin-top:20px}
+.adminbox h3{margin-top:0}
+.lock{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14.5px;color:var(--ink-2);margin-top:14px}
+#dialog{position:fixed;inset:0;z-index:70;background:rgba(14,16,20,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.dialog{background:#fff;border-radius:16px;padding:18px;max-width:420px;width:100%}
+.dialog p{color:var(--ink-2)}
+
+/* ---------- pantallas de acceso ---------- */
+.auth{max-width:400px;margin:7vh auto 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px;margin-bottom:22px}
+.logo b{color:#6f8f00}
+.success{text-align:center}
+.bigcheck{width:64px;height:64px;border-radius:50%;background:var(--volt);color:var(--ink);font-size:34px;font-weight:800;display:grid;place-items:center;margin:8px auto 12px}
+.reminder{text-align:left;background:var(--warn-bg);color:#4d3200;border-radius:12px;padding:12px 14px;margin:16px 0}
+.reminder ol{margin:6px 0 6px;padding-left:20px}
+.reminder li{margin:3px 0}
+
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-weight:650;font-size:15px;max-width:calc(100% - 32px);width:max-content;transition:opacity .2s,transform .2s;z-index:90;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.bad{background:var(--bad)}
+</style>
+</head>
+<body>
+<header id="header" hidden></header>
+<main id="view"><div class="loading">Cargando…</div></main>
+<div id="modal" class="overlay" hidden></div>
+<div id="dialog" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.97.0"></script>
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+   CONSTANTES
+   ===================================================================== */
+const CFG = window.PORTAL_CONFIG || {};
+const LUGARES = Array.isArray(CFG.LUGARES_RETIRO) ? CFG.LUGARES_RETIRO : [];
+const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const MAX_MB = 10;
+const PROVINCIAS = ['Buenos Aires', 'CABA', 'Catamarca', 'Chaco', 'Chubut', 'Córdoba', 'Corrientes', 'Entre Ríos', 'Formosa',
+  'Jujuy', 'La Pampa', 'La Rioja', 'Mendoza', 'Misiones', 'Neuquén', 'Río Negro', 'Salta', 'San Juan', 'San Luis',
+  'Santa Cruz', 'Santa Fe', 'Santiago del Estero', 'Tierra del Fuego', 'Tucumán'];
+const CONDICIONES = ['Consumidor Final', 'Responsable Inscripto', 'Monotributista', 'Exento'];
+const ENVIO_ESTADOS = { pendiente: 'Pendiente de pago', pagado: 'Pagado', despachado: 'Despachado', entregado: 'Entregado' };
+const ENVIO_CAMPOS = ['envio_destinatario', 'envio_dni', 'envio_telefono', 'envio_direccion', 'envio_localidad',
+  'envio_provincia', 'envio_cp', 'envio_link', 'envio_notas'];
+const FACTURA_CAMPOS = ['factura_condicion_iva', 'factura_razon_social', 'factura_cuit_dni', 'factura_email',
+  'factura_domicilio', 'factura_notas'];
+const LOGO = '<svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#c8f031"/><path d="M36 8 18 36h12l-4 20 20-30H34z" fill="#14161b"/></svg>';
+
+/* =====================================================================
+   AYUDANTES
+   ===================================================================== */
+const $ = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = x => (x == null || x === '' ? null : Number(x));
+const fmtNum = n => (n == null || n === '' || isNaN(n)) ? '' : Number(n).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+const fmtARS = n => (n == null || n === '' || isNaN(n)) ? '' : '$ ' + fmtNum(n);
+const esUSD = cuenta => /d[oó]lar/i.test(cuenta || '');
+const fmtPlata = (n, cuenta) => esUSD(cuenta) ? 'US$ ' + fmtNum(n) : fmtARS(n);
+const fmtFecha = f => f ? f.slice(8, 10) + '/' + f.slice(5, 7) + '/' + f.slice(0, 4) : '';
+const fmtFechaCorta = f => f ? f.slice(8, 10) + '/' + f.slice(5, 7) : '';
+const fmtFechaHora = t => t ? new Date(t).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Argentina/Buenos_Aires' }) : '';
+const urlSegura = u => /^https?:\/\/\S+$/i.test(String(u || '').trim()) ? String(u).trim() : null;
+const nombreArchivo = p => String(p || '').split('/').pop();
+
+function hoyAR() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+const mesActual = () => hoyAR().slice(0, 7);
+function rangoMes(mes) {
+  const [y, m] = mes.split('-').map(Number);
+  const ult = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return [mes + '-01', mes + '-' + String(ult).padStart(2, '0')];
+}
+function sumarMes(mes, d) {
+  const [y, m] = mes.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1 + d, 1));
+  return t.getUTCFullYear() + '-' + String(t.getUTCMonth() + 1).padStart(2, '0');
+}
+function nombreMes(mes) {
+  const [y, m] = mes.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('es-AR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+// "1.234.567,50" / "1234567" / "150.000" / "$ 99.900" -> número; '' -> null; inválido -> NaN
+function parseMonto(s) {
+  s = String(s == null ? '' : s).trim().replace(/^US\$/i, '').replace(/[$\s]/g, '');
+  if (!s) return null;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, '');
+  else if (/^\d{1,3}\.\d{3}$/.test(s)) s = s.replace('.', '');
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return NaN;
+  return Number(s);
+}
+
+function uuid() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+function nombreSeguro(nombre) {
+  const partes = String(nombre || 'archivo').normalize('NFD').replace(/[̀-ͯ]/g, '').split('.');
+  const ext = partes.length > 1 ? partes.pop().replace(/[^A-Za-z0-9]/g, '').toLowerCase() : '';
+  const base = partes.join('.').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'archivo';
+  return ext ? base + '.' + ext : base;
+}
+function tipoArchivo(file) {
+  if (file.type) return file.type;
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  return { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic' }[ext] || 'application/octet-stream';
+}
+
+function msgError(e) {
+  const m = String((e && (e.message || e.error_description || e.msg)) || e || '');
+  const code = (e && e.code) || '';
+  const R = [
+    [/Invalid login credentials/i, 'Mail o contraseña incorrectos.'],
+    [/Email not confirmed/i, 'Tu usuario todavía no está confirmado. Avisale a Valentino.'],
+    [/address not authorized|not authorized/i, 'Ese mail no puede recibir correos automáticos. Pedile a Valentino una contraseña temporal.'],
+    [/rate limit|security purposes|too many/i, 'Demasiados intentos seguidos. Esperá unos minutos y probá de nuevo.'],
+    [/Failed to fetch|NetworkError|Load failed|network/i, 'No hay conexión con el servidor. Revisá internet y probá de nuevo.'],
+    [/should be different/i, 'La contraseña nueva tiene que ser distinta de la anterior.'],
+    [/Password should|weak.?password|at least \d+ char/i, 'La contraseña es muy corta o muy débil (mínimo 8 caracteres).'],
+    [/reauthenticat/i, 'Por seguridad, salí y volvé a entrar antes de cambiar la contraseña.'],
+    [/JWT expired|invalid JWT|Auth session missing/i, 'Tu sesión venció. Salí y volvé a entrar.'],
+    [/ya fue procesada/i, 'Esta venta ya fue procesada y no se puede modificar. Pedile el cambio a Valentino.'],
+    [/descuento_completo/, 'Falta el monto o el motivo del descuento.'],
+    [/cobro2_completo/, 'Completá la cuenta y el monto del segundo cobro.'],
+    [/retiro_completo/, 'Falta el lugar de retiro.'],
+    [/envio_completo/, 'Faltan los datos del envío: completá destinatario, dirección, localidad y CP, o pegá el link, o subí un archivo.'],
+    [/factura_completa/, 'Faltan datos de la factura: condición frente al IVA, nombre o razón social y CUIT/DNI.'],
+    [/monto_cobrado_check/, 'El total cobrado tiene que ser mayor a cero.'],
+    [/foreign key constraint .*producto/i, 'Ese producto no está en la lista. Recargá la página y elegilo de nuevo.'],
+    [/foreign key constraint .*cuenta/i, 'Esa cuenta no está en la lista. Recargá la página y elegila de nuevo.'],
+    [/duplicate key/i, 'Ya existe uno con ese nombre.'],
+    [/row-level security|permission denied|violates row/i, 'No tenés permiso para hacer esto. Si te parece un error, avisale a Valentino.'],
+    [/mime type|invalid_mime|not supported/i, 'Ese tipo de archivo no se acepta. Subí una foto (JPG o PNG) o un PDF.'],
+    [/maximum allowed size|too large/i, 'El archivo pesa más de ' + MAX_MB + ' MB.'],
+    [/multiple \(or no\) rows|0 rows/i, 'No se encontró la venta (puede que la hayan borrado). Recargá la página.'],
+  ];
+  if (code === 'PGRST116') return R[R.length - 1][1];
+  for (const [re, txt] of R) if (re.test(m)) return txt;
+  return m || 'Algo salió mal. Probá de nuevo.';
+}
+
+let toastTimer = null;
+function toast(msg, kind) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'show' + (kind === 'bad' ? ' bad' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, kind === 'bad' ? 5000 : 3000);
+}
+
+async function busy(btn, fn, onErr) {
+  const html = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span> ' + esc(btn.dataset.busy || 'Guardando…'); }
+  try { return await fn(); }
+  catch (e) { console.warn(e); (onErr || (m => toast(m, 'bad')))(msgError(e)); }
+  finally { if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = html; } }
+}
+
+function confirmar(titulo, texto, okText, peligro) {
+  return new Promise(resolve => {
+    const el = $('#dialog');
+    el.innerHTML = '<div class="dialog" role="alertdialog" aria-modal="true"><h2>' + esc(titulo) + '</h2>' +
+      (texto ? '<p>' + esc(texto) + '</p>' : '') +
+      '<div class="btns"><button class="btn sec" data-r="0">Cancelar</button><button class="btn ' + (peligro ? 'dangerfill' : '') +
+      '" data-r="1">' + esc(okText || 'Confirmar') + '</button></div></div>';
+    el.hidden = false;
+    el.onclick = ev => {
+      const b = ev.target.closest('[data-r]');
+      if (!b && ev.target !== el) return;
+      el.hidden = true; el.innerHTML = ''; el.onclick = null;
+      resolve(!!b && b.dataset.r === '1');
+    };
+  });
+}
+
+function openModal(html) {
+  const m = $('#modal');
+  m.innerHTML = '<div class="sheet" role="dialog" aria-modal="true">' + html + '</div>';
+  m.hidden = false;
+  document.body.classList.add('noscroll');
+}
+function closeModal() {
+  const m = $('#modal');
+  m.hidden = true; m.innerHTML = '';
+  document.body.classList.remove('noscroll');
+}
+const sheetHead = titulo => '<div class="sheet-head"><h2>' + titulo + '</h2><button class="x" data-act="cerrar" aria-label="Cerrar">✕</button></div>';
+
+/* =====================================================================
+   ESTADO Y CONEXIÓN
+   ===================================================================== */
+const S = {
+  user: null, perfil: null, admin: false, tab: null, tok: 0,
+  productos: [], cuentas: [], perfiles: [], cache: new Map(),
+  mes: mesActual(), filtroCloser: '', busqueda: '',
+  editando: null, volverA: null, listaVentas: [], pendExcel: [], setpass: false,
+};
+let sb = null;
+
+const hashP = new URLSearchParams(location.hash.replace(/^#/, ''));
+const queryP = new URLSearchParams(location.search);
+const LINK = {
+  type: hashP.get('type') || queryP.get('type'),
+  error: hashP.get('error_code') || queryP.get('error_code') || hashP.get('error') || queryP.get('error'),
+};
+
+function problemaConfig() {
+  const url = String(CFG.SUPABASE_URL || ''), key = String(CFG.SUPABASE_KEY || '');
+  if (!url || !key || /PEGAR/i.test(url + key)) return 'Todavía no están cargados los datos de conexión.';
+  if (!/^https:\/\/\S+$/.test(url)) return 'La Project URL tiene que empezar con https://';
+  if (/^sb_secret_/.test(key)) return 'PELIGRO: pegaste la Secret key. Borrala de config.js ya mismo, y en Supabase (Settings → API Keys) generá una Secret key nueva para anular la que quedó expuesta. En config.js va la Publishable key (sb_publishable_…).';
+  const partes = key.split('.');
+  if (partes.length === 3) {
+    try {
+      const datos = JSON.parse(atob(partes[1].replace(/-/g, '+').replace(/_/g, '/')));
+      if (datos.role === 'service_role') return 'PELIGRO: pegaste la clave service_role. Borrala de config.js ya mismo y usá la Publishable key (sb_publishable_…).';
+    } catch (e) { /* no es un JWT legible */ }
+  }
+  return null;
+}
+
+/* =====================================================================
+   PANTALLAS DE ACCESO
+   ===================================================================== */
+function hideShell() { const h = $('#header'); h.hidden = true; h.innerHTML = ''; S.tab = null; }
+const authHead = titulo => '<div class="logo">' + LOGO + '<span>Q<b>ü</b>inton</span></div><h1>' + titulo + '</h1>';
+
+function renderConfigError(msg) {
+  hideShell();
+  $('#view').innerHTML = '<div class="auth">' + authHead('Falta configurar el portal') +
+    '<div class="alert warn">' + esc(msg) + '</div><p class="muted">Abrí <b>config.js</b> y pegá la Project URL y la Publishable key de Supabase (están en el botón “Connect” de tu proyecto).</p></div>';
+}
+
+function renderFatal(msg) {
+  hideShell();
+  $('#view').innerHTML = '<div class="auth">' + authHead('Portal de ventas') + '<div class="alert bad">' + esc(msg) + '</div>' +
+    '<button class="btn sec block" data-act="salir">Salir</button></div>';
+}
+
+function renderLogin(msg, kind) {
+  hideShell(); closeModal();
+  $('#view').innerHTML = '<div class="auth">' + authHead('Portal de ventas') +
+    '<p class="muted">Entrá con tu mail y tu contraseña.</p>' +
+    (msg ? '<div class="alert ' + (kind || 'bad') + '">' + esc(msg) + '</div>' : '') +
+    '<form id="fLogin" novalidate><div class="alert bad" data-err hidden></div>' +
+    '<label class="field"><span>Mail</span><input type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false"></label>' +
+    '<label class="field"><span>Contraseña</span><input type="password" name="password" autocomplete="current-password"></label>' +
+    '<button class="btn block" type="submit" data-busy="Entrando…">Entrar</button></form>' +
+    '<p style="text-align:center;margin-top:10px"><button class="link" data-act="olvide">Me olvidé la contraseña</button></p></div>';
+  const f = $('#fLogin');
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const email = f.elements.email.value.trim(), password = f.elements.password.value;
+    const errEl = f.querySelector('[data-err]');
+    const fail = m => { errEl.textContent = m; errEl.hidden = false; };
+    if (!email || !password) return fail('Completá el mail y la contraseña.');
+    await busy(f.querySelector('[type=submit]'), async () => {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      await enterApp(data.user);
+    }, fail);
+  });
+}
+
+function renderOlvide() {
+  hideShell();
+  $('#view').innerHTML = '<div class="auth">' + authHead('Recuperar contraseña') +
+    '<p class="muted">Escribí tu mail y te mandamos un link para crear una contraseña nueva.</p>' +
+    '<form id="fOlvide" novalidate><div class="alert" data-msg hidden></div>' +
+    '<label class="field"><span>Mail</span><input type="email" name="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false"></label>' +
+    '<button class="btn block" type="submit" data-busy="Enviando…">Enviarme el link</button></form>' +
+    '<p style="text-align:center;margin-top:10px"><button class="link" data-act="login">Volver</button></p></div>';
+  const f = $('#fOlvide');
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const email = f.elements.email.value.trim(), box = f.querySelector('[data-msg]');
+    const show = (m, k) => { box.className = 'alert ' + k; box.textContent = m; box.hidden = false; };
+    if (!/^\S+@\S+\.\S+$/.test(email)) return show('Escribí un mail válido.', 'bad');
+    await busy(f.querySelector('[type=submit]'), async () => {
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      if (error) throw error;
+      show('Listo. Si ese mail tiene usuario, en unos minutos te llega el link (revisá spam). Si no te llega, pedile a Valentino una contraseña temporal.', 'ok');
+    }, m => show(m, 'bad'));
+  });
+}
+
+function formClaveHtml(textoBoton) {
+  return '<form id="fClave" novalidate><div class="alert bad" data-err hidden></div>' +
+    '<label class="field"><span>Contraseña nueva</span><input type="password" name="p1" autocomplete="new-password"></label>' +
+    '<label class="field"><span>Repetila</span><input type="password" name="p2" autocomplete="new-password"></label>' +
+    '<small style="margin:-4px 0 14px">Mínimo 8 caracteres.</small>' +
+    '<button class="btn block" type="submit">' + esc(textoBoton) + '</button></form>';
+}
+function bindClave(f, onOk) {
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const p1 = f.elements.p1.value, p2 = f.elements.p2.value, errEl = f.querySelector('[data-err]');
+    const fail = m => { errEl.textContent = m; errEl.hidden = false; };
+    if (p1.length < 8) return fail('La contraseña tiene que tener al menos 8 caracteres.');
+    if (p1 !== p2) return fail('Las dos contraseñas no coinciden.');
+    await busy(f.querySelector('[type=submit]'), async () => {
+      const { data, error } = await sb.auth.updateUser({ password: p1 });
+      if (error) throw error;
+      await onOk(data.user);
+    }, fail);
+  });
+}
+
+function renderSetPassword(tipo) {
+  if (S.setpass) return;
+  S.setpass = true;
+  hideShell(); closeModal();
+  $('#view').innerHTML = '<div class="auth">' + authHead(tipo === 'invite' ? 'Creá tu contraseña' : 'Elegí una contraseña nueva') +
+    '<p class="muted">Es la que vas a usar para entrar al portal.</p>' + formClaveHtml('Guardar y entrar') + '</div>';
+  bindClave($('#fClave'), async user => {
+    S.setpass = false;
+    toast('Contraseña guardada.');
+    await enterApp(user);
+  });
+}
+
+/* =====================================================================
+   ENTRADA A LA APP
+   ===================================================================== */
+async function enterApp(user) {
+  S.user = user;
+  $('#view').innerHTML = '<div class="loading">Cargando…</div>';
+  const { data: perfil, error } = await sb.from('perfiles').select('*').eq('id', user.id).maybeSingle();
+  if (error) return renderFatal(msgError(error));
+  if (!perfil) return renderFatal('Tu usuario todavía no tiene acceso al portal. Avisale a Valentino.');
+  if (!perfil.activo) return renderFatal('Tu usuario está dado de baja. Si es un error, avisale a Valentino.');
+  S.perfil = perfil;
+  S.admin = perfil.rol === 'admin';
+  try {
+    await cargarListas();
+    if (S.admin) await cargarPerfiles();
+  } catch (e) { return renderFatal(msgError(e)); }
+  renderShell();
+  go(S.admin ? 'pendientes' : 'nueva');
+  if (S.admin) actualizarBadge();
+}
+
+async function cargarListas() {
+  const [p, c] = await Promise.all([
+    sb.from('productos').select('*').order('orden').order('nombre'),
+    sb.from('cuentas').select('*').order('orden').order('nombre'),
+  ]);
+  if (p.error) throw p.error;
+  if (c.error) throw c.error;
+  S.productos = p.data || [];
+  S.cuentas = c.data || [];
+}
+async function cargarPerfiles() {
+  const { data, error } = await sb.from('perfiles').select('*').order('creado_en');
+  if (error) throw error;
+  S.perfiles = data || [];
+}
+function nombreCloser(id) {
+  const p = S.perfiles.find(x => x.id === id);
+  if (p) return p.nombre || p.email;
+  if (S.perfil && id === S.perfil.id) return S.perfil.nombre;
+  return '—';
+}
+
+const TABS_CLOSER = [['nueva', 'Nueva venta'], ['mis', 'Mis ventas']];
+const TABS_ADMIN = [['pendientes', 'Pendientes'], ['nueva', 'Nueva venta'], ['ventas', 'Ventas'], ['equipo', 'Equipo'], ['listas', 'Productos']];
+
+function renderShell() {
+  const tabs = S.admin ? TABS_ADMIN : TABS_CLOSER;
+  const h = $('#header');
+  h.innerHTML = '<div class="bar"><div class="brand">' + LOGO + '<span>Q<b>ü</b>inton</span><em>Portal de ventas</em></div>' +
+    '<button class="who" data-act="menu" aria-label="Mi cuenta">' + esc(S.perfil.nombre || S.user.email) + ' ▾</button></div>' +
+    '<nav class="tabs">' + tabs.map(([k, l]) => '<button data-tab="' + k + '">' + l + '<span class="badge" data-badge="' + k + '"></span></button>').join('') + '</nav>';
+  h.hidden = false;
+}
+
+function go(tab) {
+  S.tab = tab;
+  S.editando = null;
+  S.volverA = null;
+  $$('#header [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  window.scrollTo(0, 0);
+  render();
+}
+function render() {
+  const V = { nueva: () => viewNueva(), mis: viewMis, pendientes: viewPendientes, ventas: viewVentas, equipo: viewEquipo, listas: viewListas };
+  (V[S.tab] || V.nueva)();
+}
+
+/* =====================================================================
+   FORMULARIO DE VENTA (nueva y edición)
+   ===================================================================== */
+function optionsProductos(actual) {
+  const lista = S.productos.filter(p => p.activo || p.nombre === actual);
+  if (actual && !lista.some(p => p.nombre === actual)) lista.push({ nombre: actual, marca: '' });
+  const grupos = new Map();
+  lista.forEach(p => { const g = p.marca || 'Otros'; if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(p.nombre); });
+  let html = '<option value="">Elegí el producto…</option>';
+  grupos.forEach((nombres, g) => {
+    html += '<optgroup label="' + esc(g) + '">' + nombres.map(n => '<option>' + esc(n) + '</option>').join('') + '</optgroup>';
+  });
+  return html;
+}
+function optionsCuentas(...actuales) {
+  const lista = S.cuentas.filter(c => c.activo || actuales.includes(c.nombre)).map(c => c.nombre);
+  actuales.forEach(a => { if (a && !lista.includes(a)) lista.push(a); });
+  return '<option value="">Elegí la cuenta…</option>' + lista.map(n => '<option>' + esc(n) + '</option>').join('');
+}
+function optionsSimple(lista, vacio) {
+  return '<option value="">' + esc(vacio) + '</option>' + lista.map(n => '<option>' + esc(n) + '</option>').join('');
+}
+
+function formVentaHtml(v) {
+  const edit = !!v;
+  const closerSel = S.admin
+    ? '<label class="field"><span>Vendedor</span><select name="closer_id">' +
+      S.perfiles.filter(p => p.activo || (v && p.id === v.closer_id)).map(p => '<option value="' + esc(p.id) + '">' + esc(p.nombre || p.email) + '</option>').join('') +
+      '</select></label>'
+    : '';
+  const archivoActual = edit && v.envio_archivo
+    ? '<div class="filebox"><span>Archivo cargado: <b>' + esc(nombreArchivo(v.envio_archivo)) + '</b></span>' +
+      '<button type="button" class="btn sec sm" data-act="archivo" data-bucket="envios" data-path="' + esc(v.envio_archivo) + '">Ver</button></div>' +
+      '<small style="margin:-2px 0 8px">Si elegís otro archivo, reemplaza al actual.</small>'
+    : '';
+  return '<form id="fVenta" novalidate>' +
+  '<section class="card"><h2>Venta</h2>' + closerSel +
+    '<label class="field"><span>Producto *</span><select name="producto">' + optionsProductos(v && v.producto) + '</select></label>' +
+    '<label class="field"><span>Cliente (nombre y apellido) *</span><input name="cliente_nombre" autocomplete="off" maxlength="120"></label>' +
+    '<div class="grid2">' +
+      '<label class="field"><span>Fecha de la venta *</span><input type="date" name="fecha" max="' + hoyAR() + '"></label>' +
+      '<label class="field"><span>Teléfono del cliente</span><input name="cliente_telefono" type="tel" inputmode="tel" autocomplete="off" maxlength="40"></label>' +
+    '</div>' +
+  '</section>' +
+
+  '<section class="card"><h2>Cobro</h2>' +
+    '<label class="field"><span>Total que pagó el cliente *</span><div class="money"><input name="monto_cobrado" inputmode="decimal" data-money autocomplete="off" placeholder="0"></div>' +
+      '<small>Ya con el descuento aplicado, si hubo.</small></label>' +
+    '<label class="check"><input type="checkbox" name="hubo_descuento"> Hubo descuento</label>' +
+    '<div class="sub" data-show="hubo_descuento">' +
+      '<label class="field"><span>Monto del descuento *</span><div class="money"><input name="descuento_monto" inputmode="decimal" data-money autocomplete="off"></div></label>' +
+      '<label class="field"><span>Motivo del descuento *</span><input name="descuento_motivo" maxlength="200" placeholder="Ej.: pago en efectivo, cliente recomendado"></label>' +
+    '</div>' +
+    '<div class="grid2 cobro">' +
+      '<label class="field"><span>Cuenta donde entró *</span><select name="cobro1_cuenta">' + optionsCuentas(v && v.cobro1_cuenta, v && v.cobro2_cuenta) + '</select></label>' +
+      '<label class="field"><span>Monto que entró *</span><div class="money" data-moneda="1"><input name="cobro1_recibido" inputmode="decimal" data-money autocomplete="off"></div></label>' +
+    '</div>' +
+    '<small style="margin:-6px 0 10px">Lo que efectivamente se acreditó en la cuenta, después de las comisiones de MercadoPago, Nave, etc.</small>' +
+    '<label class="check"><input type="checkbox" name="hay_cobro2"> Pagó con dos medios (segunda cuenta)</label>' +
+    '<div class="sub" data-show="hay_cobro2"><div class="grid2 cobro">' +
+      '<label class="field"><span>Segunda cuenta *</span><select name="cobro2_cuenta">' + optionsCuentas(v && v.cobro1_cuenta, v && v.cobro2_cuenta) + '</select></label>' +
+      '<label class="field"><span>Monto que entró *</span><div class="money" data-moneda="2"><input name="cobro2_recibido" inputmode="decimal" data-money autocomplete="off"></div></label>' +
+    '</div></div>' +
+    '<div class="note" data-fee hidden></div>' +
+  '</section>' +
+
+  '<section class="card"><h2>Entrega</h2>' +
+    '<div class="seg" data-campo="entrega_tipo">' +
+      '<label><input type="radio" name="entrega_tipo" value="retiro"><span>Retira el cliente</span></label>' +
+      '<label><input type="radio" name="entrega_tipo" value="envio"><span>Envío por Andreani</span></label>' +
+    '</div>' +
+    '<div data-entrega="retiro">' +
+      '<label class="field"><span>Dónde retira *</span><select name="retiro_sel">' + optionsSimple(LUGARES.concat(['Otro']), 'Elegí el lugar…') + '</select></label>' +
+      '<label class="field" data-show="retiro_otro"><span>¿Dónde? *</span><input name="retiro_otro" maxlength="200"></label>' +
+      '<label class="field"><span>Fecha estimada de retiro</span><input type="date" name="retiro_fecha"></label>' +
+    '</div>' +
+    '<div data-entrega="envio" data-campo="envio_datos">' +
+      '<p class="hint">Con <b>una</b> de estas tres opciones alcanza: los datos del destinatario, el link para pagar el envío, o una captura/PDF con los datos.</p>' +
+      '<label class="field"><span>Destinatario (nombre y apellido)</span><input name="envio_destinatario" maxlength="120"></label>' +
+      '<div class="grid2">' +
+        '<label class="field"><span>DNI</span><input name="envio_dni" inputmode="numeric" maxlength="20"></label>' +
+        '<label class="field"><span>Teléfono</span><input name="envio_telefono" type="tel" inputmode="tel" maxlength="40"></label>' +
+      '</div>' +
+      '<label class="field"><span>Dirección (calle, número, piso, depto)</span><input name="envio_direccion" maxlength="200"></label>' +
+      '<div class="grid2">' +
+        '<label class="field"><span>Localidad</span><input name="envio_localidad" maxlength="100"></label>' +
+        '<label class="field"><span>Código postal</span><input name="envio_cp" maxlength="10" autocapitalize="characters"></label>' +
+      '</div>' +
+      '<label class="field"><span>Provincia</span><select name="envio_provincia">' + optionsSimple(PROVINCIAS, 'Elegí…') + '</select></label>' +
+      '<div class="or">o</div>' +
+      '<label class="field"><span>Link para pagar el envío</span><input name="envio_link" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…"></label>' +
+      '<div class="or">o</div>' +
+      '<div class="field"><span style="display:block;font-size:14px;font-weight:650;margin:0 0 6px;color:var(--ink-2)">Captura o PDF con los datos</span>' + archivoActual +
+        '<input type="file" name="envio_file" accept="image/*,application/pdf"><small>Hasta ' + MAX_MB + ' MB.</small></div>' +
+      '<label class="field"><span>Aclaraciones del envío</span><textarea name="envio_notas" maxlength="1000" placeholder="Horarios, entre calles, sucursal Andreani, etc."></textarea></label>' +
+    '</div>' +
+  '</section>' +
+
+  '<section class="card"><h2>Factura</h2>' +
+    '<label class="check"><input type="checkbox" name="factura_solicitada"> El cliente pidió factura</label>' +
+    '<div class="sub" data-show="factura_solicitada">' +
+      '<label class="field"><span>Condición frente al IVA *</span><select name="factura_condicion_iva">' + optionsSimple(CONDICIONES, 'Elegí…') + '</select></label>' +
+      '<label class="field"><span>Nombre o razón social *</span><input name="factura_razon_social" maxlength="150"></label>' +
+      '<label class="field"><span>CUIT o DNI *</span><input name="factura_cuit_dni" inputmode="numeric" maxlength="20"><small>Si no es Consumidor Final, va el CUIT (11 números).</small></label>' +
+      '<label class="field"><span>Mail para mandarle la factura</span><input name="factura_email" type="email" inputmode="email" autocapitalize="off" maxlength="150"></label>' +
+      '<label class="field"><span>Domicilio fiscal</span><input name="factura_domicilio" maxlength="200"></label>' +
+      '<label class="field"><span>Aclaraciones de la factura</span><textarea name="factura_notas" maxlength="1000"></textarea></label>' +
+    '</div>' +
+  '</section>' +
+
+  '<section class="card"><h2>Notas</h2>' +
+    '<label class="field" style="margin:0"><textarea name="notas" maxlength="2000" placeholder="Cualquier cosa que Valentino tenga que saber de esta venta"></textarea></label>' +
+  '</section>' +
+
+  '<div class="alert bad" data-errores hidden></div>' +
+  '<button class="btn block" type="submit">' + (edit ? 'Guardar cambios' : 'Guardar venta') + '</button>' +
+  (edit ? '<button class="btn sec block" type="button" data-act="cancelarEdicion" style="margin-top:8px">Cancelar</button>' : '') +
+  '</form>';
+}
+
+function ventaADatos(v) {
+  const d = {};
+  ['fecha', 'cliente_nombre', 'cliente_telefono', 'producto', 'descuento_motivo', 'cobro1_cuenta', 'cobro2_cuenta',
+    'entrega_tipo', 'retiro_fecha', 'notas', 'closer_id'].concat(ENVIO_CAMPOS, FACTURA_CAMPOS)
+    .forEach(k => { d[k] = v[k] == null ? '' : String(v[k]); });
+  ['monto_cobrado', 'descuento_monto', 'cobro1_recibido', 'cobro2_recibido'].forEach(k => { d[k] = fmtNum(v[k]); });
+  d.hubo_descuento = !!v.hubo_descuento;
+  d.hay_cobro2 = !!v.cobro2_cuenta;
+  d.factura_solicitada = !!v.factura_solicitada;
+  if (v.entrega_tipo === 'retiro') {
+    if (LUGARES.includes(v.retiro_lugar)) { d.retiro_sel = v.retiro_lugar; d.retiro_otro = ''; }
+    else { d.retiro_sel = 'Otro'; d.retiro_otro = v.retiro_lugar || ''; }
+  }
+  return d;
+}
+function aplicarDatos(f, d) {
+  for (const el of f.elements) {
+    if (!el.name || !(el.name in d) || el.type === 'file') continue;
+    if (el.type === 'checkbox') el.checked = !!d[el.name];
+    else if (el.type === 'radio') el.checked = d[el.name] === el.value;
+    else el.value = d[el.name] == null ? '' : d[el.name];
+  }
+}
+
+const claveBorrador = () => 'quinton_borrador_' + (S.user ? S.user.id : '');
+function guardarBorrador(f) {
+  if (!f.isConnected) return;               // el formulario ya se guardó y se cerró
+  try {
+    const d = {};
+    for (const el of f.elements) {
+      if (!el.name || el.type === 'file') continue;
+      if (el.type === 'checkbox') d[el.name] = el.checked;
+      else if (el.type === 'radio') { if (el.checked) d[el.name] = el.value; }
+      else d[el.name] = el.value;
+    }
+    localStorage.setItem(claveBorrador(), JSON.stringify(d));
+  } catch (e) { /* sin almacenamiento: no pasa nada */ }
+}
+function leerBorrador() {
+  try {
+    const d = JSON.parse(localStorage.getItem(claveBorrador()) || 'null');
+    if (!d) return null;
+    const algo = ['cliente_nombre', 'producto', 'monto_cobrado', 'cobro1_recibido'].some(k => String(d[k] || '').trim());
+    return algo ? d : null;
+  } catch (e) { return null; }
+}
+function borrarBorrador() { try { localStorage.removeItem(claveBorrador()); } catch (e) { /* nada */ } }
+
+function viewNueva(edit) {
+  ++S.tok;
+  S.editando = edit || null;
+  const v = $('#view');
+  v.innerHTML = '<h1>' + (edit ? 'Editar venta #' + edit.id : 'Nueva venta') + '</h1><div data-borrador></div>' + formVentaHtml(edit);
+  const f = $('#fVenta');
+  if (edit) aplicarDatos(f, ventaADatos(edit));
+  else {
+    f.elements.fecha.value = hoyAR();
+    if (S.admin) f.elements.closer_id.value = S.user.id;
+    const d = leerBorrador();
+    if (d) {
+      aplicarDatos(f, d);
+      $('[data-borrador]').innerHTML = '<div class="alert info">Recuperamos lo que estabas cargando. <button type="button" class="link" data-act="descartarBorrador">Empezar de cero</button></div>';
+    }
+  }
+  bindVentaForm(f);
+  actualizarForm(f);
+}
+
+function actualizarForm(f) {
+  const E = f.elements;
+  const show = (sel, on) => $$(sel, f).forEach(el => { el.hidden = !on; });
+  show('[data-show="hubo_descuento"]', E.hubo_descuento.checked);
+  show('[data-show="hay_cobro2"]', E.hay_cobro2.checked);
+  const tipo = E.entrega_tipo.value;
+  show('[data-entrega="retiro"]', tipo === 'retiro');
+  show('[data-entrega="envio"]', tipo === 'envio');
+  show('[data-show="retiro_otro"]', E.retiro_sel.value === 'Otro');
+  show('[data-show="factura_solicitada"]', E.factura_solicitada.checked);
+  $('[data-moneda="1"]', f).classList.toggle('usd', esUSD(E.cobro1_cuenta.value));
+  $('[data-moneda="2"]', f).classList.toggle('usd', esUSD(E.cobro2_cuenta.value));
+
+  // diferencia entre lo cobrado y lo que entró (comisiones de cobro)
+  const el = $('[data-fee]', f);
+  const c = parseMonto(E.monto_cobrado.value), r1 = parseMonto(E.cobro1_recibido.value);
+  const dos = E.hay_cobro2.checked, r2 = dos ? parseMonto(E.cobro2_recibido.value) : 0;
+  const ok = x => x != null && !isNaN(x);
+  if (!(c > 0) || !ok(r1) || (dos && !ok(r2))) { el.hidden = true; return; }
+  el.hidden = false;
+  if (esUSD(E.cobro1_cuenta.value) || (dos && esUSD(E.cobro2_cuenta.value))) {
+    el.className = 'note info';
+    el.textContent = 'Hay un cobro en una cuenta en dólares: cargá ese monto en US$. La diferencia no se calcula.';
+    return;
+  }
+  const dif = Math.round((c - r1 - (r2 || 0)) * 100) / 100;
+  if (dif < 0) { el.className = 'note warn'; el.textContent = 'Entró más plata de la que pagó el cliente. Revisá los montos.'; }
+  else if (dif === 0) { el.className = 'note ok'; el.textContent = 'Entró todo lo cobrado (sin comisiones de cobro).'; }
+  else {
+    const pct = dif / c * 100;
+    el.className = 'note ' + (pct > 25 ? 'warn' : 'info');
+    el.textContent = 'Comisiones o retenciones del cobro: ' + fmtARS(dif) + ' (' + pct.toFixed(1).replace('.', ',') + '%)' +
+      (pct > 25 ? '. Es mucho: ¿falta cargar una segunda cuenta?' : '');
+  }
+}
+
+function bindVentaForm(f) {
+  let t = null;
+  const alCambiar = () => {
+    actualizarForm(f);
+    if (!S.editando) { clearTimeout(t); t = setTimeout(() => guardarBorrador(f), 300); }
+  };
+  f.addEventListener('input', alCambiar);
+  f.addEventListener('change', ev => {
+    // sugerir el lugar de retiro según la marca del producto
+    if (ev.target.name === 'producto' || ev.target.name === 'entrega_tipo') {
+      const prod = S.productos.find(p => p.nombre === f.elements.producto.value);
+      if (prod && !f.elements.retiro_sel.value) {
+        const lugar = LUGARES.find(l => l.toLowerCase().startsWith(String(prod.marca || '').toLowerCase()));
+        if (lugar) f.elements.retiro_sel.value = lugar;
+      }
+    }
+    alCambiar();
+  });
+  $$('[data-money]', f).forEach(inp => inp.addEventListener('blur', () => {
+    const n = parseMonto(inp.value);
+    if (n != null && !isNaN(n)) inp.value = fmtNum(n);
+  }));
+  f.addEventListener('submit', ev => { ev.preventDefault(); guardarVenta(f); });
+}
+
+function leerVenta(f) {
+  const E = f.elements, edit = S.editando;
+  const val = n => (E[n] ? String(E[n].value || '').trim() : '');
+  const errs = [];
+  const err = (campo, msg) => errs.push({ campo, msg });
+  const p = {};
+
+  if (S.admin) p.closer_id = val('closer_id') || S.user.id;
+  p.fecha = val('fecha');
+  if (!p.fecha) err('fecha', 'Poné la fecha de la venta.');
+  else if (p.fecha > hoyAR()) err('fecha', 'La fecha no puede ser futura.');
+  p.producto = val('producto');
+  if (!p.producto) err('producto', 'Elegí el producto.');
+  p.cliente_nombre = val('cliente_nombre');
+  if (!p.cliente_nombre) err('cliente_nombre', 'Poné el nombre del cliente.');
+  p.cliente_telefono = val('cliente_telefono') || null;
+
+  p.monto_cobrado = parseMonto(val('monto_cobrado'));
+  if (!(p.monto_cobrado > 0)) err('monto_cobrado', 'Poné el total que pagó el cliente (solo números).');
+  p.hubo_descuento = E.hubo_descuento.checked;
+  if (p.hubo_descuento) {
+    p.descuento_monto = parseMonto(val('descuento_monto'));
+    p.descuento_motivo = val('descuento_motivo');
+    if (!(p.descuento_monto > 0)) err('descuento_monto', 'Poné el monto del descuento.');
+    if (!p.descuento_motivo) err('descuento_motivo', 'Contá el motivo del descuento.');
+  } else { p.descuento_monto = null; p.descuento_motivo = null; }
+
+  p.cobro1_cuenta = val('cobro1_cuenta');
+  if (!p.cobro1_cuenta) err('cobro1_cuenta', 'Elegí la cuenta donde entró la plata.');
+  p.cobro1_recibido = parseMonto(val('cobro1_recibido'));
+  if (p.cobro1_recibido == null || isNaN(p.cobro1_recibido)) err('cobro1_recibido', 'Poné el monto que entró en la cuenta (solo números).');
+  if (E.hay_cobro2.checked) {
+    p.cobro2_cuenta = val('cobro2_cuenta');
+    p.cobro2_recibido = parseMonto(val('cobro2_recibido'));
+    if (!p.cobro2_cuenta) err('cobro2_cuenta', 'Elegí la segunda cuenta.');
+    if (p.cobro2_recibido == null || isNaN(p.cobro2_recibido)) err('cobro2_recibido', 'Poné el monto que entró en la segunda cuenta.');
+  } else { p.cobro2_cuenta = null; p.cobro2_recibido = null; }
+
+  p.entrega_tipo = E.entrega_tipo.value;
+  let archivo = null;
+  if (!p.entrega_tipo) err('entrega_tipo', 'Elegí si retira el cliente o va por envío.');
+  if (p.entrega_tipo === 'retiro') {
+    const sel = val('retiro_sel');
+    p.retiro_lugar = sel === 'Otro' ? val('retiro_otro') : sel;
+    if (!sel) err('retiro_sel', 'Elegí dónde retira.');
+    else if (!p.retiro_lugar) err('retiro_otro', 'Escribí dónde retira.');
+    p.retiro_fecha = val('retiro_fecha') || null;
+    ENVIO_CAMPOS.forEach(k => { p[k] = null; });
+    p.envio_archivo = null;
+  } else if (p.entrega_tipo === 'envio') {
+    p.retiro_lugar = null; p.retiro_fecha = null;
+    ENVIO_CAMPOS.forEach(k => { p[k] = val(k) || null; });
+    archivo = E.envio_file.files && E.envio_file.files[0] || null;
+    p.envio_archivo = edit ? edit.envio_archivo || null : null;
+    if (p.envio_link && !urlSegura(p.envio_link)) err('envio_link', 'El link tiene que empezar con https://');
+    if (archivo && archivo.size > MAX_MB * 1024 * 1024) err('envio_file', 'El archivo pesa más de ' + MAX_MB + ' MB.');
+    const datosCompletos = p.envio_destinatario && p.envio_direccion && p.envio_localidad && p.envio_cp;
+    if (!datosCompletos && !p.envio_link && !archivo && !p.envio_archivo) {
+      err('envio_datos', 'Para el envío completá destinatario, dirección, localidad y CP, o pegá el link para pagarlo, o subí una captura/PDF.');
+    }
+  }
+
+  p.factura_solicitada = E.factura_solicitada.checked;
+  if (p.factura_solicitada) {
+    FACTURA_CAMPOS.forEach(k => { p[k] = val(k) || null; });
+    if (!p.factura_condicion_iva) err('factura_condicion_iva', 'Elegí la condición frente al IVA.');
+    if (!p.factura_razon_social) err('factura_razon_social', 'Poné el nombre o la razón social para la factura.');
+    const doc = String(p.factura_cuit_dni || '').replace(/[\s.-]/g, '');
+    if (!doc) err('factura_cuit_dni', 'Poné el CUIT o DNI para la factura.');
+    else if (!/^\d{7,11}$/.test(doc)) err('factura_cuit_dni', 'El CUIT/DNI tiene que tener solo números (7 a 11).');
+    else if (p.factura_condicion_iva && p.factura_condicion_iva !== 'Consumidor Final' && doc.length !== 11) {
+      err('factura_cuit_dni', 'Para ' + p.factura_condicion_iva + ' va el CUIT completo (11 números).');
+    }
+    if (p.factura_email && !/^\S+@\S+\.\S+$/.test(p.factura_email)) err('factura_email', 'El mail de la factura no parece válido.');
+  } else { FACTURA_CAMPOS.forEach(k => { p[k] = null; }); }
+
+  p.notas = val('notas') || null;
+  return { p, errs, archivo };
+}
+
+function marcarErrores(f, errs) {
+  $$('.invalid', f).forEach(el => el.classList.remove('invalid'));
+  const box = $('[data-errores]', f);
+  if (!errs.length) { box.hidden = true; return; }
+  let primero = null;
+  errs.forEach(({ campo }) => {
+    let contenedor = f.querySelector('[data-campo="' + campo + '"]');
+    if (!contenedor) { const inp = f.querySelector('[name="' + campo + '"]'); contenedor = inp ? inp.closest('.field') : null; }
+    if (contenedor) { contenedor.classList.add('invalid'); primero = primero || contenedor; }
+  });
+  box.innerHTML = '<b>Revisá estos datos:</b><ul>' + errs.map(e => '<li>' + esc(e.msg) + '</li>').join('') + '</ul>';
+  box.hidden = false;
+  (primero || box).scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+async function subirArchivoEnvio(file) {
+  const path = S.user.id + '/' + uuid() + '/' + nombreSeguro(file.name);
+  const { error } = await sb.storage.from('envios').upload(path, file, { contentType: tipoArchivo(file), upsert: false });
+  if (error) throw error;
+  return path;
+}
+
+async function guardarVenta(f) {
+  const edit = S.editando;
+  const { p, errs, archivo } = leerVenta(f);
+  marcarErrores(f, errs);
+  if (errs.length) return;
+  const box = $('[data-errores]', f);
+  await busy(f.querySelector('[type=submit]'), async () => {
+    let subido = null;
+    if (archivo) { subido = await subirArchivoEnvio(archivo); p.envio_archivo = subido; }
+    let res;
+    try {
+      res = edit
+        ? await sb.from('ventas').update(p).eq('id', edit.id).select().single()
+        : await sb.from('ventas').insert(p).select().single();
+      if (res.error) throw res.error;
+    } catch (e) {
+      if (subido) await sb.storage.from('envios').remove([subido]);
+      throw e;
+    }
+    const viejo = edit && edit.envio_archivo;
+    if (viejo && viejo !== res.data.envio_archivo) await sb.storage.from('envios').remove([viejo]);
+    S.cache.set(res.data.id, res.data);
+    if (!edit) borrarBorrador();
+    mostrarExito(res.data, !!edit);
+    if (S.admin) actualizarBadge();
+  }, m => { box.innerHTML = esc(m); box.hidden = false; box.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+}
+
+function mostrarExito(v, fueEdicion) {
+  ++S.tok;
+  S.editando = null;
+  window.scrollTo(0, 0);
+  $('#view').innerHTML = '<div class="card success"><div class="bigcheck">✓</div>' +
+    '<h1>Venta #' + v.id + (fueEdicion ? ' actualizada' : ' cargada') + '</h1>' +
+    '<p class="muted">' + esc(v.producto) + ' · ' + esc(v.cliente_nombre) + ' · ' + fmtARS(v.monto_cobrado) + '</p>' +
+    (fueEdicion ? '' :
+      '<div class="reminder"><b>Ahora, en Clientify:</b><ol>' +
+      '<li>Que sea una <b>oportunidad nueva</b> (no reutilices una vieja).</li>' +
+      '<li>Con el <b>contacto asociado</b>.</li>' +
+      '<li>Con el <b>importe en pesos (ARS)</b>.</li>' +
+      '<li>Pasala a <b>Cerrado Ganado</b>.</li></ol>' +
+      'Así Meta se entera de la venta y los anuncios aprenden.</div>') +
+    '<div class="btns col">' +
+    (fueEdicion ? '' : '<button class="btn block" data-act="irA" data-to="nueva">Cargar otra venta</button>') +
+    '<button class="btn sec block" data-act="irA" data-to="' + (S.admin ? (S.volverA || 'ventas') : 'mis') + '">' + (S.admin ? 'Volver' : 'Ver mis ventas') + '</button>' +
+    '</div></div>';
+}
+
+/* =====================================================================
+   LISTAS DE VENTAS
+   ===================================================================== */
+function chipsVenta(v) {
+  const c = [];
+  if (v.anulada) c.push('<span class="chip bad">Anulada</span>');
+  if (v.entrega_tipo === 'retiro') c.push('<span class="chip">Retira el cliente</span>');
+  else {
+    const k = { pendiente: 'warn', pagado: 'info', despachado: 'info', entregado: 'ok' }[v.envio_estado] || '';
+    c.push('<span class="chip ' + k + '">Envío: ' + esc((ENVIO_ESTADOS[v.envio_estado] || v.envio_estado).toLowerCase()) + '</span>');
+  }
+  if (v.factura_estado === 'pendiente') c.push('<span class="chip warn">Factura pendiente</span>');
+  if (v.factura_estado === 'emitida') c.push('<span class="chip ok">Factura lista</span>');
+  if (v.hubo_descuento) c.push('<span class="chip">Con descuento</span>');
+  if (v.notas_admin) c.push('<span class="chip info">Nota de Valentino</span>');
+  if (v.en_excel) c.push('<span class="chip">En el Excel 🔒</span>');
+  return '<div class="chips">' + c.join('') + '</div>';
+}
+function itemVenta(v, extra) {
+  return '<div class="item" role="button" tabindex="0" data-act="venta" data-id="' + v.id + '">' +
+    '<div class="item-top"><span class="pid">#' + v.id + '</span><span>' + fmtFechaCorta(v.fecha) + '</span>' +
+    (S.admin ? '<span>· ' + esc(nombreCloser(v.closer_id)) + '</span>' : '') +
+    '<span class="amt">' + fmtARS(v.monto_cobrado) + '</span></div>' +
+    '<div class="item-main"><b>' + esc(v.producto) + '</b> · ' + esc(v.cliente_nombre) + '</div>' +
+    chipsVenta(v) + (extra || '') + '</div>';
+}
+const vacio = txt => '<div class="empty">' + esc(txt) + '</div>';
+function mesNav() {
+  return '<div class="mesnav"><button class="btn sec" data-act="mes" data-d="-1" aria-label="Mes anterior">‹</button>' +
+    '<input type="month" id="mesSel" value="' + S.mes + '" max="' + mesActual() + '" aria-label="Mes">' +
+    '<button class="btn sec" data-act="mes" data-d="1" aria-label="Mes siguiente"' + (S.mes >= mesActual() ? ' disabled' : '') + '>›</button></div>';
+}
+function bindMesNav() {
+  const inp = $('#mesSel');
+  if (inp) inp.addEventListener('change', () => { if (/^\d{4}-\d{2}$/.test(inp.value)) { S.mes = inp.value; render(); } });
+}
+
+async function viewMis() {
+  const tok = ++S.tok;
+  $('#view').innerHTML = '<h1>Mis ventas</h1>' + mesNav() + '<div id="lista"><div class="loading">Cargando…</div></div>';
+  bindMesNav();
+  const [d, h] = rangoMes(S.mes);
+  const { data, error } = await sb.from('ventas').select('*').gte('fecha', d).lte('fecha', h)
+    .order('fecha', { ascending: false }).order('id', { ascending: false });
+  if (tok !== S.tok) return;
+  if (error) { $('#lista').innerHTML = '<div class="alert bad">' + esc(msgError(error)) + '</div>'; return; }
+  data.forEach(v => S.cache.set(v.id, v));
+  const n = data.filter(v => !v.anulada).length;
+  $('#lista').innerHTML = data.length
+    ? '<p class="count muted">' + n + (n === 1 ? ' venta' : ' ventas') + ' en ' + nombreMes(S.mes) + '</p><div class="list">' + data.map(v => itemVenta(v)).join('') + '</div>'
+    : vacio('No hay ventas cargadas en ' + nombreMes(S.mes) + '.');
+}
+
+async function viewVentas() {
+  const tok = ++S.tok;
+  const closers = '<option value="">Todo el equipo</option>' + S.perfiles.map(p => '<option value="' + esc(p.id) + '"' + (S.filtroCloser === p.id ? ' selected' : '') + '>' + esc(p.nombre || p.email) + '</option>').join('');
+  $('#view').innerHTML = '<h1>Ventas</h1>' + mesNav() +
+    '<div class="filters"><select id="fCloser" aria-label="Vendedor">' + closers + '</select>' +
+    '<input id="fBuscar" type="search" placeholder="Buscar cliente, producto o #" value="' + esc(S.busqueda) + '" aria-label="Buscar"></div>' +
+    '<div class="toolbar"><span class="muted" id="cnt"></span><button class="btn sec sm" data-act="exportar" data-busy="Armando…">Descargar Excel</button></div>' +
+    '<div id="lista"><div class="loading">Cargando…</div></div>';
+  bindMesNav();
+  $('#fCloser').addEventListener('change', ev => { S.filtroCloser = ev.target.value; render(); });
+  $('#fBuscar').addEventListener('input', ev => { S.busqueda = ev.target.value; pintarVentas(); });
+  const [d, h] = rangoMes(S.mes);
+  let q = sb.from('ventas').select('*').gte('fecha', d).lte('fecha', h);
+  if (S.filtroCloser) q = q.eq('closer_id', S.filtroCloser);
+  const { data, error } = await q.order('fecha', { ascending: false }).order('id', { ascending: false });
+  if (tok !== S.tok) return;
+  if (error) { $('#lista').innerHTML = '<div class="alert bad">' + esc(msgError(error)) + '</div>'; return; }
+  data.forEach(v => S.cache.set(v.id, v));
+  S.ventasMes = data;
+  pintarVentas();
+}
+function pintarVentas() {
+  const q = S.busqueda.trim().toLowerCase();
+  const porNumero = /^#\d+$/.test(q);                       // "#12" busca solo la venta 12
+  const lista = (S.ventasMes || []).filter(v => !q || (porNumero ? '#' + v.id === q :
+    String(v.id) === q || (v.cliente_nombre + ' ' + v.producto + ' ' + (v.cliente_telefono || '')).toLowerCase().includes(q)));
+  S.listaVentas = lista;
+  const n = lista.filter(v => !v.anulada).length;
+  $('#cnt').textContent = n + (n === 1 ? ' venta' : ' ventas') + (lista.length > n ? ' (+' + (lista.length - n) + ' anulada' + (lista.length - n > 1 ? 's' : '') + ')' : '');
+  $('#lista').innerHTML = lista.length ? '<div class="list">' + lista.map(v => itemVenta(v)).join('') + '</div>' : vacio('No hay ventas con ese filtro.');
+}
+
+/* =====================================================================
+   PENDIENTES (administrador)
+   ===================================================================== */
+function resumenEnvio(v) {
+  const partes = [];
+  if (v.envio_destinatario) partes.push(esc(v.envio_destinatario));
+  const dir = [v.envio_direccion, v.envio_localidad, v.envio_provincia, v.envio_cp ? 'CP ' + v.envio_cp : ''].filter(Boolean).join(', ');
+  if (dir) partes.push(esc(dir));
+  return partes.join(' · ');
+}
+function botonesEnvio(v) {
+  const b = [];
+  const link = urlSegura(v.envio_link);
+  if (link) b.push('<a class="btn sec sm" href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Abrir link de pago</a>');
+  if (v.envio_archivo) b.push('<button class="btn sec sm" data-act="archivo" data-bucket="envios" data-path="' + esc(v.envio_archivo) + '">Ver archivo</button>');
+  return b.join('');
+}
+function botonSubirFactura(v, texto) {
+  return '<label class="btn sm' + (v.factura_archivo ? ' sec' : '') + '">' + esc(texto || 'Subir factura') +
+    '<input type="file" accept="application/pdf,image/jpeg,image/png" data-factura="' + v.id + '"></label>';
+}
+
+async function viewPendientes() {
+  const tok = ++S.tok;
+  $('#view').innerHTML = '<h1>Pendientes</h1><div id="pend"><div class="loading">Cargando…</div></div>';
+  const base = () => sb.from('ventas').select('*').eq('anulada', false);
+  const [fa, en, ex] = await Promise.all([
+    base().eq('factura_estado', 'pendiente').order('fecha').order('id'),
+    base().eq('entrega_tipo', 'envio').in('envio_estado', ['pendiente', 'pagado']).order('fecha').order('id'),
+    base().eq('en_excel', false).order('fecha').order('id'),
+  ]);
+  if (tok !== S.tok) return;
+  const error = fa.error || en.error || ex.error;
+  if (error) { $('#pend').innerHTML = '<div class="alert bad">' + esc(msgError(error)) + '</div>'; return; }
+  [fa.data, en.data, ex.data].forEach(l => l.forEach(v => S.cache.set(v.id, v)));
+  S.pendExcel = ex.data;
+  setBadge(new Set([].concat(fa.data, en.data, ex.data).map(v => v.id)).size);
+
+  const facturas = fa.data.map(v => itemVenta(v,
+    '<div class="item-extra">' + esc(v.factura_condicion_iva || '') + ' · ' + esc(v.factura_razon_social || '') + ' · ' + esc(v.factura_cuit_dni || '') + '</div>' +
+    '<div class="item-actions" data-stop>' + botonSubirFactura(v) + '</div>')).join('');
+  const envios = en.data.map(v => {
+    const r = resumenEnvio(v);
+    return itemVenta(v, (r ? '<div class="item-extra">' + r + '</div>' : '') + '<div class="item-actions" data-stop>' + botonesEnvio(v) +
+      '<button class="btn sm" data-act="venta" data-id="' + v.id + '">Actualizar estado</button></div>');
+  }).join('');
+  const excel = ex.data.map(v => itemVenta(v)).join('');
+  $('#pend').innerHTML =
+    '<div class="sec-title"><h2>Facturas para hacer (' + fa.data.length + ')</h2></div>' +
+    (facturas ? '<div class="list">' + facturas + '</div>' : vacio('No hay facturas pendientes.')) +
+    '<div class="sec-title"><h2>Envíos por resolver (' + en.data.length + ')</h2></div>' +
+    (envios ? '<div class="list">' + envios + '</div>' : vacio('No hay envíos pendientes.')) +
+    '<div class="sec-title"><h2>Para pasar al Excel (' + ex.data.length + ')</h2></div>' +
+    (excel
+      ? '<div class="btns" style="margin:0 0 12px"><button class="btn sm" data-act="exportarPend" data-busy="Armando…">Descargar Excel de estas ' + ex.data.length + '</button>' +
+        '<button class="btn sec sm" data-act="marcarTodas">Marcarlas como pasadas</button></div><div class="list">' + excel + '</div>'
+      : vacio('Todo está pasado al Excel.'));
+}
+
+function setBadge(n) {
+  const b = $('#header [data-badge="pendientes"]');
+  if (b) b.textContent = n > 0 ? String(n) : '';
+}
+async function actualizarBadge() {
+  const base = () => sb.from('ventas').select('id').eq('anulada', false);
+  const r = await Promise.all([
+    base().eq('factura_estado', 'pendiente'),
+    base().eq('entrega_tipo', 'envio').in('envio_estado', ['pendiente', 'pagado']),
+    base().eq('en_excel', false),
+  ]);
+  if (r.some(x => x.error)) return;
+  setBadge(new Set([].concat(r[0].data, r[1].data, r[2].data).map(v => v.id)).size);
+}
+
+/* =====================================================================
+   DETALLE DE UNA VENTA
+   ===================================================================== */
+const fila = (k, v) => (v == null || v === '') ? '' : '<dt>' + esc(k) + '</dt><dd>' + v + '</dd>';
+
+function detalleHtml(v) {
+  const dif = (!esUSD(v.cobro1_cuenta) && !esUSD(v.cobro2_cuenta))
+    ? Math.round((Number(v.monto_cobrado) - Number(v.cobro1_recibido) - Number(v.cobro2_recibido || 0)) * 100) / 100 : null;
+  const bloqueada = v.en_excel || v.anulada;
+  let h = sheetHead('Venta #' + v.id) + chipsVenta(v);
+
+  h += '<h3>Venta</h3><dl class="kv">' +
+    fila('Fecha', fmtFecha(v.fecha)) +
+    (S.admin ? fila('Vendedor', esc(nombreCloser(v.closer_id))) : '') +
+    fila('Cliente', esc(v.cliente_nombre)) +
+    fila('Teléfono', v.cliente_telefono ? '<a href="tel:' + esc(v.cliente_telefono.replace(/[^\d+]/g, '')) + '">' + esc(v.cliente_telefono) + '</a>' : '') +
+    fila('Producto', esc(v.producto)) + '</dl>';
+
+  h += '<h3>Cobro</h3><dl class="kv">' +
+    fila('Pagó el cliente', fmtARS(v.monto_cobrado)) +
+    (v.hubo_descuento ? fila('Descuento', fmtARS(v.descuento_monto) + ' — ' + esc(v.descuento_motivo)) : '') +
+    fila(v.cobro1_cuenta, 'entró ' + fmtPlata(v.cobro1_recibido, v.cobro1_cuenta)) +
+    (v.cobro2_cuenta ? fila(v.cobro2_cuenta, 'entró ' + fmtPlata(v.cobro2_recibido, v.cobro2_cuenta)) : '') +
+    (dif != null && dif !== 0 ? fila('Comisiones de cobro', fmtARS(dif)) : '') + '</dl>';
+
+  h += '<h3>Entrega</h3><dl class="kv">';
+  if (v.entrega_tipo === 'retiro') {
+    h += fila('Tipo', 'Retira el cliente') + fila('Lugar', esc(v.retiro_lugar)) + fila('Fecha estimada', fmtFecha(v.retiro_fecha));
+  } else {
+    h += fila('Tipo', 'Envío por Andreani') + fila('Estado', esc(ENVIO_ESTADOS[v.envio_estado] || v.envio_estado)) +
+      fila('Seguimiento', esc(v.envio_seguimiento)) +
+      fila('Destinatario', esc(v.envio_destinatario)) + fila('DNI', esc(v.envio_dni)) + fila('Teléfono', esc(v.envio_telefono)) +
+      fila('Dirección', esc(v.envio_direccion)) + fila('Localidad', esc(v.envio_localidad)) + fila('Provincia', esc(v.envio_provincia)) +
+      fila('CP', esc(v.envio_cp)) + fila('Aclaraciones', esc(v.envio_notas)) +
+      (v.envio_link && !urlSegura(v.envio_link) ? fila('Link (inválido)', esc(v.envio_link)) : '');
+  }
+  h += '</dl>';
+  if (v.entrega_tipo === 'envio' && botonesEnvio(v)) h += '<div class="btns">' + botonesEnvio(v) + '</div>';
+
+  h += '<h3>Factura</h3>';
+  if (!v.factura_solicitada) h += '<p class="muted">No pidió factura.</p>';
+  else {
+    h += '<dl class="kv">' + fila('Estado', v.factura_estado === 'emitida' ? 'Emitida ' + esc(fmtFechaHora(v.factura_emitida_en)) : 'Pendiente') +
+      fila('Condición IVA', esc(v.factura_condicion_iva)) + fila('Nombre / razón social', esc(v.factura_razon_social)) +
+      fila('CUIT / DNI', esc(v.factura_cuit_dni)) + fila('Mail', esc(v.factura_email)) + fila('Domicilio', esc(v.factura_domicilio)) +
+      fila('Aclaraciones', esc(v.factura_notas)) + '</dl>';
+    const bf = [];
+    if (v.factura_archivo) bf.push('<button class="btn sec sm" data-act="archivo" data-bucket="facturas" data-path="' + esc(v.factura_archivo) + '">Descargar factura</button>');
+    if (S.admin) bf.push(botonSubirFactura(v, v.factura_archivo ? 'Reemplazar factura' : 'Subir factura'));
+    if (bf.length) h += '<div class="btns">' + bf.join('') + '</div>';
+  }
+
+  if (v.notas) h += '<h3>Notas</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">' + esc(v.notas) + '</p>';
+  if (v.notas_admin && !S.admin) h += '<h3>Nota de Valentino</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">' + esc(v.notas_admin) + '</p>';
+  h += '<p class="muted" style="font-size:13px;margin-top:16px">Cargada el ' + esc(fmtFechaHora(v.creado_en)) +
+    (v.en_excel_en ? ' · pasada al Excel el ' + esc(fmtFechaHora(v.en_excel_en)) : '') + '</p>';
+
+  if (!S.admin) {
+    h += bloqueada
+      ? '<div class="lock">' + (v.anulada ? 'Esta venta está anulada.' : 'Esta venta ya está en el Excel.') + ' Si hay que cambiar algo, pedíselo a Valentino.</div>'
+      : '<div class="btns"><button class="btn block" data-act="editar" data-id="' + v.id + '">Editar venta</button></div>';
+    return h;
+  }
+
+  h += '<form class="adminbox" id="fAdmin" novalidate><h3>Administración</h3>';
+  if (v.entrega_tipo === 'envio') {
+    h += '<label class="field"><span>Estado del envío</span><select name="envio_estado">' +
+      Object.keys(ENVIO_ESTADOS).map(k => '<option value="' + k + '"' + (v.envio_estado === k ? ' selected' : '') + '>' + ENVIO_ESTADOS[k] + '</option>').join('') + '</select></label>' +
+      '<div class="grid2"><label class="field"><span>N° de seguimiento</span><input name="envio_seguimiento" value="' + esc(v.envio_seguimiento || '') + '" autocapitalize="characters"></label>' +
+      '<label class="field"><span>Costo del envío</span><div class="money"><input name="envio_costo" inputmode="decimal" data-money value="' + esc(fmtNum(v.envio_costo)) + '"></div></label></div>';
+  }
+  h += '<label class="check"><input type="checkbox" name="en_excel"' + (v.en_excel ? ' checked' : '') + '> Pasada al Excel (la closer ya no la puede editar)</label>' +
+    '<label class="check"><input type="checkbox" name="anulada"' + (v.anulada ? ' checked' : '') + '> Anulada (no cuenta como venta)</label>' +
+    '<label class="field"><span>Nota de administración (la ve la closer)</span><textarea name="notas_admin" maxlength="2000">' + esc(v.notas_admin || '') + '</textarea></label>' +
+    '<div class="alert bad" data-err hidden></div>' +
+    '<button class="btn block" type="submit">Guardar</button>' +
+    '<div class="btns"><button type="button" class="btn sec" data-act="editar" data-id="' + v.id + '">Editar datos</button>' +
+    '<button type="button" class="btn danger" data-act="borrar" data-id="' + v.id + '">Borrar</button></div></form>';
+  return h;
+}
+
+async function openVenta(id) {
+  openModal(sheetHead('Venta #' + id) + '<div class="loading">Cargando…</div>');
+  const { data: v, error } = await sb.from('ventas').select('*').eq('id', id).single();
+  if ($('#modal').hidden) return;
+  if (error) { $('#modal .sheet').innerHTML = sheetHead('Venta #' + id) + '<div class="alert bad">' + esc(msgError(error)) + '</div>'; return; }
+  pintarDetalle(v);
+}
+function pintarDetalle(v) {
+  S.cache.set(v.id, v);
+  const sheet = $('#modal .sheet');
+  if (!sheet) return;
+  sheet.innerHTML = detalleHtml(v);
+  const f = $('#fAdmin', sheet);
+  if (!f) return;
+  $$('[data-money]', f).forEach(inp => inp.addEventListener('blur', () => {
+    const n = parseMonto(inp.value); if (n != null && !isNaN(n)) inp.value = fmtNum(n);
+  }));
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const E = f.elements, errEl = f.querySelector('[data-err]');
+    const upd = { en_excel: E.en_excel.checked, anulada: E.anulada.checked, notas_admin: E.notas_admin.value.trim() || null };
+    if (E.envio_estado) {
+      const costo = parseMonto(E.envio_costo.value);
+      if (costo != null && isNaN(costo)) { errEl.textContent = 'El costo del envío tiene que ser un número.'; errEl.hidden = false; return; }
+      upd.envio_estado = E.envio_estado.value;
+      upd.envio_seguimiento = E.envio_seguimiento.value.trim() || null;
+      upd.envio_costo = costo;
+    }
+    await busy(f.querySelector('[type=submit]'), async () => {
+      const { data, error } = await sb.from('ventas').update(upd).eq('id', v.id).select().single();
+      if (error) throw error;
+      toast('Guardado.');
+      pintarDetalle(data);
+      render(); actualizarBadge();
+    }, m => { errEl.textContent = m; errEl.hidden = false; });
+  });
+}
+
+async function subirFactura(id, file, input) {
+  const v = S.cache.get(id);
+  if (!v || !file) return;
+  if (file.size > MAX_MB * 1024 * 1024) return toast('El archivo pesa más de ' + MAX_MB + ' MB.', 'bad');
+  const label = input.closest('label');
+  if (label) label.style.opacity = '.5';
+  try {
+    const ext = (nombreSeguro(file.name).split('.').pop() || 'pdf').toLowerCase();
+    const path = v.closer_id + '/' + v.id + '.' + (/^(pdf|jpg|jpeg|png)$/.test(ext) ? ext : 'pdf');
+    const up = await sb.storage.from('facturas').upload(path, file, { contentType: tipoArchivo(file), upsert: true });
+    if (up.error) throw up.error;
+    const { data, error } = await sb.from('ventas').update({ factura_archivo: path }).eq('id', v.id).select().single();
+    if (error) throw error;
+    if (v.factura_archivo && v.factura_archivo !== path) await sb.storage.from('facturas').remove([v.factura_archivo]);
+    toast('Factura subida. La closer ya la puede descargar.');
+    S.cache.set(data.id, data);
+    if (!$('#modal').hidden) pintarDetalle(data);
+    render(); actualizarBadge();
+  } catch (e) {
+    console.warn(e); toast(msgError(e), 'bad');
+  } finally { if (label && label.isConnected) label.style.opacity = ''; input.value = ''; }
+}
+
+async function abrirArchivo(bucket, path) {
+  const w = window.open('', '_blank');
+  try {
+    const { data, error } = await sb.storage.from(bucket).createSignedUrl(path, 600);
+    if (error) throw error;
+    if (w) w.location.href = data.signedUrl; else location.href = data.signedUrl;
+  } catch (e) {
+    if (w) w.close();
+    toast(msgError(e), 'bad');
+  }
+}
+
+async function marcarPasadas(ids) {
+  if (!ids.length) return;
+  const ok = await confirmar(
+    ids.length === 1 ? '¿Marcar la venta como pasada al Excel?' : '¿Marcar las ' + ids.length + ' ventas como pasadas al Excel?',
+    'Hacelo cuando ya estén pegadas en tu Excel. Después la closer ya no las puede editar.', 'Sí, marcar');
+  if (!ok) return;
+  const { error } = await sb.from('ventas').update({ en_excel: true }).in('id', ids);
+  if (error) return toast(msgError(error), 'bad');
+  toast(ids.length === 1 ? 'Marcada como pasada al Excel.' : ids.length + ' ventas marcadas como pasadas al Excel.');
+  render(); actualizarBadge();
+}
+
+async function borrarVenta(id) {
+  const v = S.cache.get(id);
+  const ok = await confirmar('¿Borrar la venta #' + id + '?',
+    'No se puede deshacer. Si solo querés que no cuente, mejor marcala como Anulada.', 'Borrar', true);
+  if (!ok) return;
+  const { data, error } = await sb.from('ventas').delete().eq('id', id).select('id');
+  if (error) return toast(msgError(error), 'bad');
+  if (!data || !data.length) return toast('No se pudo borrar la venta.', 'bad');
+  if (v && v.envio_archivo) await sb.storage.from('envios').remove([v.envio_archivo]);
+  if (v && v.factura_archivo) await sb.storage.from('facturas').remove([v.factura_archivo]);
+  S.cache.delete(id);
+  closeModal();
+  toast('Venta borrada.');
+  render(); actualizarBadge();
+}
+
+/* =====================================================================
+   EXPORTAR A EXCEL (administrador)
+   ===================================================================== */
+function cargarXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = XLSX_URL;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('No se pudo cargar el generador de Excel. Revisá internet y probá de nuevo.'));
+    document.head.appendChild(s);
+  });
+}
+const serialExcel = f => { const [y, m, d] = f.split('-').map(Number); return (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000; };
+
+function notasParaExcel(v) {
+  return ['Portal #' + v.id,
+    v.hubo_descuento ? 'Desc. $ ' + fmtNum(v.descuento_monto) + ': ' + v.descuento_motivo : '',
+    (esUSD(v.cobro1_cuenta) || esUSD(v.cobro2_cuenta)) ? 'OJO: cobro en US$, revisar monto' : '',
+    v.notas || ''].filter(Boolean).join(' · ');
+}
+
+// Columnas B a X de la hoja VENTAS, en el mismo orden. Las que tienen fórmula en tu Excel van vacías.
+const COLS_VENTAS = ['Fecha', 'Cliente', 'Vendedor', 'Producto', 'Proveedor', 'Precio Publicado ($)', 'Monto Cobro 1 ($)',
+  'Cuenta Cobro 1', 'Monto Cobro 2 ($)', 'Cuenta Cobro 2', 'Total Venta ($)', 'Costo Producto ($)', 'Costo Envío ($)',
+  'Costo Logística ($)', 'Costos Extra ($)', 'Aclaración Costos', 'Comisión %', 'Base Comisión ($)', 'Comisión Closer ($)',
+  'Utilidad Bruta ($)', 'Quien entrega', '', 'Notas'];
+
+function filaPegar(v) {
+  const r = new Array(COLS_VENTAS.length).fill(null);
+  r[0] = serialExcel(v.fecha); r[1] = v.cliente_nombre; r[2] = nombreCloser(v.closer_id); r[3] = v.producto;
+  r[6] = num(v.cobro1_recibido); r[7] = v.cobro1_cuenta;
+  r[8] = num(v.cobro2_recibido); r[9] = v.cobro2_cuenta || null;
+  r[12] = num(v.envio_costo);
+  r[20] = v.entrega_tipo === 'retiro' ? 'Retira cliente' : null;
+  r[22] = notasParaExcel(v);
+  return r;
+}
+
+const COLS_DETALLE = [
+  ['ID portal', v => v.id], ['Fecha', v => serialExcel(v.fecha)], ['Vendedor', v => nombreCloser(v.closer_id)],
+  ['Cliente', v => v.cliente_nombre], ['Teléfono cliente', v => v.cliente_telefono], ['Producto', v => v.producto],
+  ['Pagó el cliente ($)', v => num(v.monto_cobrado)], ['Descuento ($)', v => v.hubo_descuento ? num(v.descuento_monto) : null],
+  ['Motivo descuento', v => v.descuento_motivo], ['Cuenta 1', v => v.cobro1_cuenta], ['Entró en cuenta 1', v => num(v.cobro1_recibido)],
+  ['Cuenta 2', v => v.cobro2_cuenta], ['Entró en cuenta 2', v => num(v.cobro2_recibido)],
+  ['Comisiones de cobro ($)', v => (esUSD(v.cobro1_cuenta) || esUSD(v.cobro2_cuenta)) ? null : Math.round((Number(v.monto_cobrado) - Number(v.cobro1_recibido) - Number(v.cobro2_recibido || 0)) * 100) / 100],
+  ['Entrega', v => v.entrega_tipo === 'retiro' ? 'Retira el cliente' : 'Envío'], ['Lugar de retiro', v => v.retiro_lugar],
+  ['Fecha de retiro', v => v.retiro_fecha ? serialExcel(v.retiro_fecha) : null],
+  ['Destinatario', v => v.envio_destinatario], ['DNI destinatario', v => v.envio_dni], ['Tel. destinatario', v => v.envio_telefono],
+  ['Dirección', v => v.envio_direccion], ['Localidad', v => v.envio_localidad], ['Provincia', v => v.envio_provincia], ['CP', v => v.envio_cp],
+  ['Link de envío', v => v.envio_link], ['Archivo de envío', v => v.envio_archivo ? 'Sí (ver en el portal)' : null],
+  ['Aclaraciones envío', v => v.envio_notas], ['Estado envío', v => v.entrega_tipo === 'envio' ? ENVIO_ESTADOS[v.envio_estado] : null],
+  ['Seguimiento', v => v.envio_seguimiento], ['Costo envío ($)', v => num(v.envio_costo)],
+  ['Factura', v => ({ no_solicitada: 'No pidió', pendiente: 'Pendiente', emitida: 'Emitida' })[v.factura_estado]],
+  ['Condición IVA', v => v.factura_condicion_iva], ['Nombre / razón social', v => v.factura_razon_social], ['CUIT / DNI', v => v.factura_cuit_dni],
+  ['Mail factura', v => v.factura_email], ['Domicilio fiscal', v => v.factura_domicilio], ['Aclaraciones factura', v => v.factura_notas],
+  ['Notas', v => v.notas], ['Nota de administración', v => v.notas_admin],
+  ['Pasada al Excel', v => v.en_excel ? 'Sí' : 'No'], ['Anulada', v => v.anulada ? 'Sí' : 'No'],
+];
+
+function formatoColumna(X, ws, col, filas, z) {
+  for (let r = 1; r <= filas; r++) {
+    const cell = ws[X.utils.encode_cell({ r, c: col })];
+    if (cell && typeof cell.v === 'number') cell.z = z;
+  }
+}
+
+async function exportarExcel(ventas, sufijo) {
+  if (!ventas || !ventas.length) return toast('No hay ventas para exportar.', 'bad');
+  await cargarXLSX();
+  const X = window.XLSX;
+  const orden = ventas.slice().sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
+  const pegar = orden.filter(v => !v.anulada);
+
+  const ws1 = X.utils.aoa_to_sheet([COLS_VENTAS].concat(pegar.map(filaPegar)));
+  formatoColumna(X, ws1, 0, pegar.length, 'dd/mm/yyyy');
+  [6, 8, 12].forEach(c => formatoColumna(X, ws1, c, pegar.length, '#,##0.##'));
+  ws1['!cols'] = COLS_VENTAS.map((h, i) => ({ wch: i === 22 ? 50 : Math.max(10, h.length + 2) }));
+
+  const ws2 = X.utils.aoa_to_sheet([COLS_DETALLE.map(c => c[0])].concat(orden.map(v => COLS_DETALLE.map(c => { const x = c[1](v); return x === undefined || x === '' ? null : x; }))));
+  formatoColumna(X, ws2, 1, orden.length, 'dd/mm/yyyy');
+  formatoColumna(X, ws2, 16, orden.length, 'dd/mm/yyyy');
+  [6, 7, 10, 12, 13, 29].forEach(c => formatoColumna(X, ws2, c, orden.length, '#,##0.##'));
+  ws2['!cols'] = COLS_DETALLE.map(c => ({ wch: Math.max(10, c[0].length + 2) }));
+
+  const pasos = [
+    ['Cómo pasar estas ventas a tu Excel'],
+    [''],
+    ['1. En la hoja "Para pegar en VENTAS", seleccioná desde A2 hasta la columna W de la última fila con datos y copiá (Ctrl+C).'],
+    ['2. En tu Excel, hoja VENTAS, hacé clic en la columna B (Fecha) de la primera fila vacía.'],
+    ['3. Inicio → Pegar → Pegado especial… → marcá "Valores" y también "Saltar blancos" → Aceptar.'],
+    ['   "Saltar blancos" deja intactas las fórmulas de ID, Proveedor, Precio Publicado, Total, Costo, Comisión y Utilidad.'],
+    ['4. Guardá, cerrá y volvé a abrir el Excel: la macro fija el costo, la comisión y el precio publicado de las ventas nuevas.'],
+    ['5. Completá a mano lo que falte (Costo Logística, Costos Extra, Quién entrega en los envíos).'],
+    ['6. En el portal, marcá esas ventas como "pasadas al Excel".'],
+    [''],
+    ['"Monto Cobro" es lo que efectivamente entró en cada cuenta (después de las comisiones de cobro).'],
+    ['Lo que pagó el cliente y la diferencia están en la hoja "Detalle portal". Las ventas anuladas no van en la hoja para pegar.'],
+  ];
+  const ws3 = X.utils.aoa_to_sheet(pasos);
+  ws3['!cols'] = [{ wch: 110 }];
+
+  const wb = X.utils.book_new();
+  X.utils.book_append_sheet(wb, ws1, 'Para pegar en VENTAS');
+  X.utils.book_append_sheet(wb, ws2, 'Detalle portal');
+  X.utils.book_append_sheet(wb, ws3, 'Cómo pegar');
+  X.writeFile(wb, 'ventas_portal_' + sufijo + '.xlsx');
+  toast('Excel descargado (' + pegar.length + (pegar.length === 1 ? ' venta' : ' ventas') + ').');
+}
+
+/* =====================================================================
+   EQUIPO (administrador)
+   ===================================================================== */
+async function viewEquipo() {
+  const tok = ++S.tok;
+  $('#view').innerHTML = '<h1>Equipo</h1><div id="eq"><div class="loading">Cargando…</div></div>';
+  try { await cargarPerfiles(); } catch (e) { if (tok === S.tok) $('#eq').innerHTML = '<div class="alert bad">' + esc(msgError(e)) + '</div>'; return; }
+  if (tok !== S.tok) return;
+  $('#eq').innerHTML = S.perfiles.map(p => {
+    const yo = p.id === S.user.id;
+    return '<form class="card" data-perfil="' + esc(p.id) + '" novalidate>' +
+      '<div class="perfil-top"><div style="min-width:0;overflow-wrap:anywhere"><b>' + esc(p.nombre || '(sin nombre)') + '</b>' + (yo ? ' <span class="muted">(vos)</span>' : '') +
+      '<div class="muted" style="font-size:14px">' + esc(p.email) + '</div></div>' +
+      '<span class="chip ' + (p.rol === 'admin' ? 'info' : '') + '">' + (p.rol === 'admin' ? 'Administrador' : 'Closer') + '</span></div>' +
+      '<label class="field"><span>Nombre (igual que en la columna Vendedor del Excel)</span><input name="nombre" value="' + esc(p.nombre) + '" maxlength="60"></label>' +
+      (yo ? '' : '<label class="check"><input type="checkbox" name="activo"' + (p.activo ? ' checked' : '') + '> Puede entrar y cargar ventas</label>') +
+      '<button class="btn sec sm" type="submit">Guardar</button></form>';
+  }).join('') +
+  '<div class="card"><h2>Sumar a alguien al equipo</h2><ol style="margin:0;padding-left:20px">' +
+  '<li>En Supabase: Authentication → Users → <b>Add user</b> → <b>Create new user</b>.</li>' +
+  '<li>Poné su mail y una contraseña temporal, y tildá <b>Auto Confirm User</b>.</li>' +
+  '<li>Volvé acá: va a aparecer en esta lista. Cambiale el nombre para que sea igual al del Excel.</li>' +
+  '<li>Pasale el link del portal y la contraseña temporal. Ella la cambia desde su nombre (arriba a la derecha) → Cambiar contraseña.</li>' +
+  '</ol><p class="muted" style="margin-top:10px">Si alguien se olvida la contraseña, seguí el paso “Resetear una contraseña” de la guía.</p></div>';
+  $$('form[data-perfil]').forEach(f => f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const id = f.dataset.perfil, nombre = f.elements.nombre.value.trim();
+    if (!nombre) return toast('El nombre no puede quedar vacío.', 'bad');
+    const upd = { nombre };
+    if (f.elements.activo) upd.activo = f.elements.activo.checked;
+    await busy(f.querySelector('[type=submit]'), async () => {
+      const { error } = await sb.from('perfiles').update(upd).eq('id', id);
+      if (error) throw error;
+      await cargarPerfiles();
+      if (id === S.user.id) { S.perfil.nombre = nombre; const w = $('#header .who'); if (w) w.textContent = nombre + ' ▾'; }
+      toast('Guardado.');
+    });
+  }));
+}
+
+/* =====================================================================
+   PRODUCTOS Y CUENTAS (administrador)
+   ===================================================================== */
+async function viewListas() {
+  const tok = ++S.tok;
+  $('#view').innerHTML = '<h1>Productos y cuentas</h1><div id="ls"><div class="loading">Cargando…</div></div>';
+  try { await cargarListas(); } catch (e) { if (tok === S.tok) $('#ls').innerHTML = '<div class="alert bad">' + esc(msgError(e)) + '</div>'; return; }
+  if (tok !== S.tok) return;
+  const marcas = Array.from(new Set(S.productos.map(p => p.marca).filter(Boolean)));
+  const grupos = new Map();
+  S.productos.forEach(p => { const g = p.marca || 'Otros'; if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(p); });
+  let prod = '';
+  grupos.forEach((lista, g) => {
+    prod += '<h3>' + esc(g) + '</h3>' + lista.map(p => '<label class="rowline check" style="font-weight:500"><input type="checkbox" data-toggle="productos" data-nombre="' + esc(p.nombre) + '"' + (p.activo ? ' checked' : '') + '><span class="grow">' + esc(p.nombre) + '</span>' + (p.activo ? '' : '<span class="chip">Oculto</span>') + '</label>').join('');
+  });
+  const ctas = S.cuentas.map(c => '<label class="rowline check" style="font-weight:500"><input type="checkbox" data-toggle="cuentas" data-nombre="' + esc(c.nombre) + '"' + (c.activo ? ' checked' : '') + '><span class="grow">' + esc(c.nombre) + '</span>' + (c.activo ? '' : '<span class="chip">Oculta</span>') + '</label>').join('');
+  $('#ls').innerHTML =
+    '<p class="hint">Los tildados aparecen en el formulario. Destildá un producto agotado o discontinuado para que no lo puedan elegir (las ventas viejas no cambian). Los nombres tienen que ser <b>idénticos</b> a los de tu Excel.</p>' +
+    '<div class="card"><h2>Productos</h2>' + prod +
+    '<form id="fProd" novalidate style="margin-top:14px"><h3>Agregar producto</h3><div class="grid2">' +
+    '<label class="field"><span>Nombre (igual que en el Excel)</span><input name="nombre" maxlength="80" placeholder="Ej.: Daihatsu V500"></label>' +
+    '<label class="field"><span>Marca</span><input name="marca" list="dlMarcas" maxlength="40"></label></div>' +
+    '<datalist id="dlMarcas">' + marcas.map(m => '<option value="' + esc(m) + '">').join('') + '</datalist>' +
+    '<button class="btn sec sm" type="submit">Agregar</button></form></div>' +
+    '<div class="card"><h2>Cuentas</h2>' + ctas +
+    '<form id="fCta" novalidate style="margin-top:14px"><h3>Agregar cuenta</h3>' +
+    '<label class="field"><span>Nombre (igual que en el Excel)</span><input name="nombre" maxlength="60"></label>' +
+    '<button class="btn sec sm" type="submit">Agregar</button></form></div>';
+
+  const alta = (f, tabla, extra) => f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const nombre = f.elements.nombre.value.trim().replace(/\s+/g, ' ');
+    if (!nombre) return toast('Poné el nombre.', 'bad');
+    const lista = tabla === 'productos' ? S.productos : S.cuentas;
+    const fila = Object.assign({ nombre, orden: lista.reduce((m, x) => Math.max(m, x.orden || 0), 0) + 1 }, extra ? extra(f) : {});
+    await busy(f.querySelector('[type=submit]'), async () => {
+      const { error } = await sb.from(tabla).insert(fila);
+      if (error) throw error;
+      toast('Agregado.');
+      render();
+    });
+  });
+  alta($('#fProd'), 'productos', f => ({ marca: f.elements.marca.value.trim() }));
+  alta($('#fCta'), 'cuentas');
+}
+
+/* =====================================================================
+   MENÚ DE CUENTA
+   ===================================================================== */
+function openMenu() {
+  openModal(sheetHead(esc(S.perfil.nombre || 'Mi cuenta')) +
+    '<p class="muted">' + esc(S.user.email) + ' · ' + (S.admin ? 'Administrador' : 'Closer') + '</p>' +
+    '<div class="btns col"><button class="btn sec block" data-act="clave">Cambiar contraseña</button>' +
+    '<button class="btn danger block" data-act="salir">Salir</button></div>');
+}
+function openClave() {
+  openModal(sheetHead('Cambiar contraseña') + formClaveHtml('Guardar contraseña'));
+  bindClave($('#modal #fClave'), async () => { closeModal(); toast('Contraseña cambiada.'); });
+}
+
+/* =====================================================================
+   EVENTOS GLOBALES
+   ===================================================================== */
+const ACT = {
+  menu: openMenu,
+  clave: openClave,
+  cerrar: closeModal,
+  salir: async () => {
+    closeModal();
+    $('#toast').className = '';
+    S.user = null; S.perfil = null; S.admin = false;     // antes del signOut, para no mostrar "tu sesión se cerró"
+    try { await sb.auth.signOut(); } catch (e) { /* igual salimos */ }
+    renderLogin();
+  },
+  olvide: renderOlvide,
+  login: () => renderLogin(),
+  venta: el => openVenta(Number(el.dataset.id)),
+  editar: el => {
+    const v = S.cache.get(Number(el.dataset.id));
+    if (!v) return;
+    closeModal();
+    S.volverA = S.tab;
+    window.scrollTo(0, 0);
+    viewNueva(v);
+  },
+  cancelarEdicion: () => go(S.volverA || (S.admin ? 'ventas' : 'mis')),
+  archivo: el => abrirArchivo(el.dataset.bucket, el.dataset.path),
+  mes: el => { S.mes = sumarMes(S.mes, Number(el.dataset.d)); if (S.mes > mesActual()) S.mes = mesActual(); render(); },
+  irA: el => go(el.dataset.to),
+  descartarBorrador: () => { borrarBorrador(); viewNueva(); },
+  exportar: el => busy(el, () => exportarExcel(S.listaVentas, S.mes)),
+  exportarPend: el => busy(el, () => exportarExcel(S.pendExcel, 'pendientes_' + hoyAR())),
+  marcarTodas: () => marcarPasadas(S.pendExcel.map(v => v.id)),
+  borrar: el => borrarVenta(Number(el.dataset.id)),
+};
+
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-tab],[data-act]');
+  const stop = ev.target.closest('[data-stop]');            // botones dentro de una tarjeta: no abren la tarjeta
+  if (stop && (!t || !stop.contains(t))) return;
+  if (!t || t.disabled) return;
+  if (t.dataset.tab) { go(t.dataset.tab); return; }
+  const fn = ACT[t.dataset.act];
+  if (fn) { ev.preventDefault(); fn(t, ev); }
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') { if (!$('#dialog').hidden) return; if (!$('#modal').hidden) closeModal(); }
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.item[role=button]')) { ev.preventDefault(); ev.target.click(); }
+});
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.matches('input[data-factura]')) { subirFactura(Number(t.dataset.factura), t.files && t.files[0], t); return; }
+  if (t.matches('input[data-toggle]')) {
+    const tabla = t.dataset.toggle, nombre = t.dataset.nombre, activo = t.checked;
+    sb.from(tabla).update({ activo }).eq('nombre', nombre).then(({ error }) => {
+      if (error) { t.checked = !activo; toast(msgError(error), 'bad'); return; }
+      const fila = (tabla === 'productos' ? S.productos : S.cuentas).find(x => x.nombre === nombre);
+      if (fila) fila.activo = activo;
+      const chip = t.closest('label').querySelector('.chip');
+      if (activo && chip) chip.remove();
+      if (!activo && !chip) t.closest('label').insertAdjacentHTML('beforeend', '<span class="chip">' + (tabla === 'productos' ? 'Oculto' : 'Oculta') + '</span>');
+      toast(activo ? 'Visible en el formulario.' : 'Ya no aparece en el formulario.');
+    });
+  }
+});
+$('#modal').addEventListener('click', ev => { if (ev.target.id === 'modal') closeModal(); });
+
+/* =====================================================================
+   ARRANQUE
+   ===================================================================== */
+async function init() {
+  const prob = problemaConfig();
+  if (prob) return renderConfigError(prob);
+  if (!window.supabase || !window.supabase.createClient) {
+    return renderConfigError('No se pudo cargar el sistema de acceso. Revisá tu conexión a internet y recargá la página.');
+  }
+  sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
+    auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  });
+  sb.auth.onAuthStateChange(event => {
+    // no se llaman otras funciones de Supabase acá adentro (recomendación de la librería)
+    if (event === 'PASSWORD_RECOVERY') setTimeout(() => renderSetPassword('recovery'), 0);
+    if (event === 'SIGNED_OUT' && S.user) setTimeout(() => { S.user = null; S.perfil = null; S.admin = false; renderLogin('Tu sesión se cerró. Volvé a entrar.', 'info'); }, 0);
+  });
+  let session = null;
+  try { session = (await sb.auth.getSession()).data.session; } catch (e) { console.warn(e); }
+  if (LINK.type || LINK.error) history.replaceState(null, '', location.pathname);
+  if (LINK.error) {
+    return renderLogin('El link venció o ya se usó (pasa también si el correo lo abrió un antivirus). Pedí uno nuevo con “Me olvidé la contraseña”, o pedile a Valentino una contraseña temporal.', 'warn');
+  }
+  if (session && (LINK.type === 'recovery' || LINK.type === 'invite')) return renderSetPassword(LINK.type);
+  if (S.setpass) return;
+  if (session) return enterApp(session.user);
+  renderLogin();
+}
+init();
+})();
+</script>
+</body>
+</html>
