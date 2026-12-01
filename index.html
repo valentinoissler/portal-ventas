@@ -71,6 +71,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand)!i
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
 @media (max-width:370px){.grid2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){.grid2.cobro{grid-template-columns:minmax(0,1fr)}}
+.gridprod{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:0 12px}
+.gridprod input{text-align:center;font-variant-numeric:tabular-nums}
+details.ayuda{background:var(--soft);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14.5px}
+details.ayuda summary{cursor:pointer;font-weight:650}
+details.ayuda ol{margin:8px 0 2px;padding-left:20px}
+details.ayuda li{margin:3px 0}
 .check{display:flex;align-items:center;gap:10px;padding:8px 0;font-weight:650;cursor:pointer;-webkit-user-select:none;user-select:none}
 .check input{width:22px;height:22px;margin:0;flex:0 0 auto;accent-color:var(--brand)}
 .seg{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin:0 0 14px;border:1px solid transparent}
@@ -203,7 +209,26 @@ const PROVINCIAS = ['Buenos Aires', 'CABA', 'Catamarca', 'Chaco', 'Chubut', 'Có
 const CONDICIONES = ['Consumidor Final', 'Responsable Inscripto', 'Monotributista', 'Exento'];
 const ENVIO_ESTADOS = { pendiente: 'Pendiente de pago', pagado: 'Pagado', despachado: 'Despachado', entregado: 'Entregado' };
 const ENVIO_CAMPOS = ['envio_destinatario', 'envio_dni', 'envio_telefono', 'envio_direccion', 'envio_localidad',
-  'envio_provincia', 'envio_cp', 'envio_link', 'envio_notas'];
+  'envio_provincia', 'envio_cp', 'envio_notas'];
+const MAX_UNIDADES = 50;
+
+// Quién se encarga de la entrega: [valor guardado, texto en el portal, tipo de entrega, valor en la columna "Quien entrega" del Excel]
+const QUIEN_ENTREGA = [
+  ['Retira cliente', 'Retira el cliente', 'retiro', 'Retira cliente'],
+  ['Despacha proveedor', 'Despacha el proveedor', 'envio', 'Correo (proveedor)'],
+  ['Andreani', 'Andreani', 'envio', 'Andreani'],
+  ['Buspack', 'Buspack', 'envio', 'Buspack'],
+  ['Paq.ar', 'Paq.ar', 'envio', 'Paq.ar'],
+  ['Comisionista', 'Comisionista', 'envio', 'Comisionista'],
+];
+const QE = v => QUIEN_ENTREGA.find(q => q[0] === v) || null;
+// Ventas cargadas antes de este campo: si retiraba, es "Retira cliente"; si iba por envío, no se sabe.
+const quienDe = v => v.quien_entrega || (v.entrega_tipo === 'retiro' ? 'Retira cliente' : null);
+const textoQuien = v => { const q = QE(quienDe(v)); return q ? q[1] : (v.quien_entrega || 'Envío'); };
+
+// Costo Logística del Excel: solo si retira el cliente o despacha el proveedor, y el proveedor es Daihatsu
+// (productos Daihatsu y Protrack). Modelos 300, 301, 400 y 401: $10.000 por unidad; el resto: $5.000. Si no aplica: 0.
+const LOGISTICA = { quien: ['Retira cliente', 'Despacha proveedor'], proveedor: /daihatsu|protrack/i, modelosAlto: ['300', '301', '400', '401'], alto: 10000, bajo: 5000 };
 const FACTURA_CAMPOS = ['factura_condicion_iva', 'factura_razon_social', 'factura_cuit_dni', 'factura_email',
   'factura_domicilio', 'factura_notas'];
 const LOGO = '<span class="wordmark" role="img" aria-label="Qüinton"></span>';
@@ -255,10 +280,6 @@ function parseMonto(s) {
   return Number(s);
 }
 
-function uuid() {
-  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-  return Date.now().toString(36) + Math.random().toString(36).slice(2);
-}
 function nombreSeguro(nombre) {
   const partes = String(nombre || 'archivo').normalize('NFD').replace(/[̀-ͯ]/g, '').split('.');
   const ext = partes.length > 1 ? partes.pop().replace(/[^A-Za-z0-9]/g, '').toLowerCase() : '';
@@ -288,7 +309,10 @@ function msgError(e) {
     [/descuento_completo/, 'Falta el monto o el motivo del descuento.'],
     [/cobro2_completo/, 'Completá la cuenta y el monto del segundo cobro.'],
     [/retiro_completo/, 'Falta el lugar de retiro.'],
-    [/envio_completo/, 'Faltan los datos del envío: completá destinatario, dirección, localidad y CP, o pegá el link, o subí un archivo.'],
+    [/envio_completo/, 'Faltan los datos del envío: completá destinatario, dirección, localidad y CP.'],
+    [/ventas_cantidad_valida/, 'La cantidad de unidades tiene que ser de 1 a ' + MAX_UNIDADES + '.'],
+    [/ventas_quien_entrega_valido/, 'Revisá quién se encarga de la entrega.'],
+    [/'(cantidad|quien_entrega)' column|column .*(cantidad|quien_entrega)/i, 'Falta actualizar la base del portal (el SQL de cambios del 01/12). Avisale a Valentino.'],
     [/factura_completa/, 'Faltan datos de la factura: condición frente al IVA, nombre o razón social y CUIT/DNI.'],
     [/monto_cobrado_check/, 'El total cobrado tiene que ser mayor a cero.'],
     [/foreign key constraint .*producto/i, 'Ese producto no está en la lista. Recargá la página y elegilo de nuevo.'],
@@ -582,14 +606,17 @@ function formVentaHtml(v) {
       S.perfiles.filter(p => p.activo || (v && p.id === v.closer_id)).map(p => '<option value="' + esc(p.id) + '">' + esc(p.nombre || p.email) + '</option>').join('') +
       '</select></label>'
     : '';
-  const archivoActual = edit && v.envio_archivo
-    ? '<div class="filebox"><span>Archivo cargado: <b>' + esc(nombreArchivo(v.envio_archivo)) + '</b></span>' +
-      '<button type="button" class="btn sec sm" data-act="archivo" data-bucket="envios" data-path="' + esc(v.envio_archivo) + '">Ver</button></div>' +
-      '<small style="margin:-2px 0 8px">Si elegís otro archivo, reemplaza al actual.</small>'
+  // ventas viejas que se cargaron con link o captura del envío: se conservan, pero ya no se piden
+  const envioViejo = edit && (v.envio_link || v.envio_archivo)
+    ? '<div class="filebox"><span>Esta venta tiene ' + (v.envio_archivo ? 'una captura' : 'un link') + ' del envío cargado antes. Se mantiene.</span>' +
+      (v.envio_archivo ? '<button type="button" class="btn sec sm" data-act="archivo" data-bucket="envios" data-path="' + esc(v.envio_archivo) + '">Ver</button>' : '') + '</div>'
     : '';
   return '<form id="fVenta" novalidate>' +
   '<section class="card"><h2>Venta</h2>' + closerSel +
-    '<label class="field"><span>Producto *</span><select name="producto">' + optionsProductos(v && v.producto) + '</select></label>' +
+    '<div class="gridprod">' +
+      '<label class="field"><span>Producto *</span><select name="producto">' + optionsProductos(v && v.producto) + '</select></label>' +
+      '<label class="field"><span>Unidades *</span><input type="number" name="cantidad" min="1" max="' + MAX_UNIDADES + '" step="1" inputmode="numeric" autocomplete="off"></label>' +
+    '</div>' +
     '<label class="field"><span>Cliente (nombre y apellido) *</span><input name="cliente_nombre" autocomplete="off" maxlength="120"></label>' +
     '<div class="grid2">' +
       '<label class="field"><span>Fecha de la venta *</span><input type="date" name="fecha" max="' + hoyAR() + '"></label>' +
@@ -599,7 +626,7 @@ function formVentaHtml(v) {
 
   '<section class="card"><h2>Cobro</h2>' +
     '<label class="field"><span>Total que pagó el cliente *</span><div class="money"><input name="monto_cobrado" inputmode="decimal" data-money autocomplete="off" placeholder="0"></div>' +
-      '<small>Ya con el descuento aplicado, si hubo.</small></label>' +
+      '<small>Ya con el descuento aplicado, si hubo.</small><small data-show="varias">Es el total de las <b data-unidades></b> unidades.</small></label>' +
     '<label class="check"><input type="checkbox" name="hubo_descuento"> Hubo descuento</label>' +
     '<div class="sub" data-show="hubo_descuento">' +
       '<label class="field"><span>Monto del descuento *</span><div class="money"><input name="descuento_monto" inputmode="decimal" data-money autocomplete="off"></div></label>' +
@@ -619,34 +646,28 @@ function formVentaHtml(v) {
   '</section>' +
 
   '<section class="card"><h2>Entrega</h2>' +
-    '<div class="seg" data-campo="entrega_tipo">' +
-      '<label><input type="radio" name="entrega_tipo" value="retiro"><span>Retira el cliente</span></label>' +
-      '<label><input type="radio" name="entrega_tipo" value="envio"><span>Envío por Andreani</span></label>' +
-    '</div>' +
+    '<label class="field"><span>¿Quién se encarga de la entrega? *</span><select name="quien_entrega">' +
+      '<option value="">Elegí…</option>' + QUIEN_ENTREGA.map(q => '<option value="' + esc(q[0]) + '">' + esc(q[1]) + '</option>').join('') +
+    '</select></label>' +
     '<div data-entrega="retiro">' +
       '<label class="field"><span>Dónde retira *</span><select name="retiro_sel">' + optionsSimple(LUGARES.concat(['Otro']), 'Elegí el lugar…') + '</select></label>' +
       '<label class="field" data-show="retiro_otro"><span>¿Dónde? *</span><input name="retiro_otro" maxlength="200"></label>' +
       '<label class="field"><span>Fecha estimada de retiro</span><input type="date" name="retiro_fecha"></label>' +
     '</div>' +
-    '<div data-entrega="envio" data-campo="envio_datos">' +
-      '<p class="hint">Con <b>una</b> de estas tres opciones alcanza: los datos del destinatario, el link para pagar el envío, o una captura/PDF con los datos.</p>' +
-      '<label class="field"><span>Destinatario (nombre y apellido)</span><input name="envio_destinatario" maxlength="120"></label>' +
+    '<div data-entrega="envio">' +
+      '<p class="hint">Datos de quien recibe el envío.</p>' + envioViejo +
+      '<label class="field"><span>Destinatario (nombre y apellido) *</span><input name="envio_destinatario" maxlength="120"></label>' +
       '<div class="grid2">' +
         '<label class="field"><span>DNI</span><input name="envio_dni" inputmode="numeric" maxlength="20"></label>' +
         '<label class="field"><span>Teléfono</span><input name="envio_telefono" type="tel" inputmode="tel" maxlength="40"></label>' +
       '</div>' +
-      '<label class="field"><span>Dirección (calle, número, piso, depto)</span><input name="envio_direccion" maxlength="200"></label>' +
+      '<label class="field"><span>Dirección (calle, número, piso, depto) *</span><input name="envio_direccion" maxlength="200"></label>' +
       '<div class="grid2">' +
-        '<label class="field"><span>Localidad</span><input name="envio_localidad" maxlength="100"></label>' +
-        '<label class="field"><span>Código postal</span><input name="envio_cp" maxlength="10" autocapitalize="characters"></label>' +
+        '<label class="field"><span>Localidad *</span><input name="envio_localidad" maxlength="100"></label>' +
+        '<label class="field"><span>Código postal *</span><input name="envio_cp" maxlength="10" autocapitalize="characters"></label>' +
       '</div>' +
       '<label class="field"><span>Provincia</span><select name="envio_provincia">' + optionsSimple(PROVINCIAS, 'Elegí…') + '</select></label>' +
-      '<div class="or">o</div>' +
-      '<label class="field"><span>Link para pagar el envío</span><input name="envio_link" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…"></label>' +
-      '<div class="or">o</div>' +
-      '<div class="field"><span style="display:block;font-size:14px;font-weight:650;margin:0 0 6px;color:var(--ink-2)">Captura o PDF con los datos</span>' + archivoActual +
-        '<input type="file" name="envio_file" accept="image/*,application/pdf"><small>Hasta ' + MAX_MB + ' MB.</small></div>' +
-      '<label class="field"><span>Aclaraciones del envío</span><textarea name="envio_notas" maxlength="1000" placeholder="Horarios, entre calles, sucursal Andreani, etc."></textarea></label>' +
+      '<label class="field"><span>Aclaraciones del envío</span><textarea name="envio_notas" maxlength="1000" placeholder="Horarios, entre calles, sucursal, etc."></textarea></label>' +
     '</div>' +
   '</section>' +
 
@@ -675,9 +696,12 @@ function formVentaHtml(v) {
 function ventaADatos(v) {
   const d = {};
   ['fecha', 'cliente_nombre', 'cliente_telefono', 'producto', 'descuento_motivo', 'cobro1_cuenta', 'cobro2_cuenta',
-    'entrega_tipo', 'retiro_fecha', 'notas', 'closer_id'].concat(ENVIO_CAMPOS, FACTURA_CAMPOS)
+    'retiro_fecha', 'notas', 'closer_id'].concat(ENVIO_CAMPOS, FACTURA_CAMPOS)
     .forEach(k => { d[k] = v[k] == null ? '' : String(v[k]); });
   ['monto_cobrado', 'descuento_monto', 'cobro1_recibido', 'cobro2_recibido'].forEach(k => { d[k] = fmtNum(v[k]); });
+  d.cantidad = String(v.cantidad || 1);
+  // ventas de antes: el envío era siempre por Andreani
+  d.quien_entrega = quienDe(v) || (v.entrega_tipo === 'envio' ? 'Andreani' : '');
   d.hubo_descuento = !!v.hubo_descuento;
   d.hay_cobro2 = !!v.cobro2_cuenta;
   d.factura_solicitada = !!v.factura_solicitada;
@@ -729,6 +753,7 @@ function viewNueva(edit) {
   if (edit) aplicarDatos(f, ventaADatos(edit));
   else {
     f.elements.fecha.value = hoyAR();
+    f.elements.cantidad.value = '1';
     if (S.admin) f.elements.closer_id.value = S.user.id;
     const d = leerBorrador();
     if (d) {
@@ -745,7 +770,10 @@ function actualizarForm(f) {
   const show = (sel, on) => $$(sel, f).forEach(el => { el.hidden = !on; });
   show('[data-show="hubo_descuento"]', E.hubo_descuento.checked);
   show('[data-show="hay_cobro2"]', E.hay_cobro2.checked);
-  const tipo = E.entrega_tipo.value;
+  const unidades = Number(E.cantidad.value);
+  show('[data-show="varias"]', Number.isInteger(unidades) && unidades > 1);
+  $$('[data-unidades]', f).forEach(el => { el.textContent = String(unidades); });
+  const q = QE(E.quien_entrega.value), tipo = q ? q[2] : '';
   show('[data-entrega="retiro"]', tipo === 'retiro');
   show('[data-entrega="envio"]', tipo === 'envio');
   show('[data-show="retiro_otro"]', E.retiro_sel.value === 'Otro');
@@ -785,7 +813,7 @@ function bindVentaForm(f) {
   f.addEventListener('input', alCambiar);
   f.addEventListener('change', ev => {
     // sugerir el lugar de retiro según la marca del producto
-    if (ev.target.name === 'producto' || ev.target.name === 'entrega_tipo') {
+    if (ev.target.name === 'producto' || ev.target.name === 'quien_entrega') {
       const prod = S.productos.find(p => p.nombre === f.elements.producto.value);
       if (prod && !f.elements.retiro_sel.value) {
         const lugar = LUGARES.find(l => l.toLowerCase().startsWith(String(prod.marca || '').toLowerCase()));
@@ -814,6 +842,9 @@ function leerVenta(f) {
   else if (p.fecha > hoyAR()) err('fecha', 'La fecha no puede ser futura.');
   p.producto = val('producto');
   if (!p.producto) err('producto', 'Elegí el producto.');
+  const cant = val('cantidad');
+  p.cantidad = /^\d+$/.test(cant) ? Number(cant) : NaN;
+  if (!(p.cantidad >= 1 && p.cantidad <= MAX_UNIDADES)) err('cantidad', 'Poné cuántas unidades vendiste (de 1 a ' + MAX_UNIDADES + ').');
   p.cliente_nombre = val('cliente_nombre');
   if (!p.cliente_nombre) err('cliente_nombre', 'Poné el nombre del cliente.');
   p.cliente_telefono = val('cliente_telefono') || null;
@@ -839,9 +870,10 @@ function leerVenta(f) {
     if (p.cobro2_recibido == null || isNaN(p.cobro2_recibido)) err('cobro2_recibido', 'Poné el monto que entró en la segunda cuenta.');
   } else { p.cobro2_cuenta = null; p.cobro2_recibido = null; }
 
-  p.entrega_tipo = E.entrega_tipo.value;
-  let archivo = null;
-  if (!p.entrega_tipo) err('entrega_tipo', 'Elegí si retira el cliente o va por envío.');
+  const q = QE(val('quien_entrega'));
+  p.quien_entrega = q ? q[0] : null;
+  p.entrega_tipo = q ? q[2] : null;
+  if (!q) err('quien_entrega', 'Elegí quién se encarga de la entrega.');
   if (p.entrega_tipo === 'retiro') {
     const sel = val('retiro_sel');
     p.retiro_lugar = sel === 'Otro' ? val('retiro_otro') : sel;
@@ -849,18 +881,18 @@ function leerVenta(f) {
     else if (!p.retiro_lugar) err('retiro_otro', 'Escribí dónde retira.');
     p.retiro_fecha = val('retiro_fecha') || null;
     ENVIO_CAMPOS.forEach(k => { p[k] = null; });
-    p.envio_archivo = null;
+    p.envio_link = null; p.envio_archivo = null;
   } else if (p.entrega_tipo === 'envio') {
     p.retiro_lugar = null; p.retiro_fecha = null;
     ENVIO_CAMPOS.forEach(k => { p[k] = val(k) || null; });
-    archivo = E.envio_file.files && E.envio_file.files[0] || null;
+    // el link y la captura ya no se piden; si una venta vieja los tenía, se conservan
+    p.envio_link = edit ? edit.envio_link || null : null;
     p.envio_archivo = edit ? edit.envio_archivo || null : null;
-    if (p.envio_link && !urlSegura(p.envio_link)) err('envio_link', 'El link tiene que empezar con https://');
-    if (archivo && archivo.size > MAX_MB * 1024 * 1024) err('envio_file', 'El archivo pesa más de ' + MAX_MB + ' MB.');
-    const datosCompletos = p.envio_destinatario && p.envio_direccion && p.envio_localidad && p.envio_cp;
-    if (!datosCompletos && !p.envio_link && !archivo && !p.envio_archivo) {
-      err('envio_datos', 'Para el envío completá destinatario, dirección, localidad y CP, o pegá el link para pagarlo, o subí una captura/PDF.');
-    }
+    const viejo = p.envio_link || p.envio_archivo;
+    if (!p.envio_destinatario && !viejo) err('envio_destinatario', 'Poné el nombre de quien recibe el envío.');
+    if (!p.envio_direccion && !viejo) err('envio_direccion', 'Poné la dirección del envío.');
+    if (!p.envio_localidad && !viejo) err('envio_localidad', 'Poné la localidad del envío.');
+    if (!p.envio_cp && !viejo) err('envio_cp', 'Poné el código postal del envío.');
   }
 
   p.factura_solicitada = E.factura_solicitada.checked;
@@ -878,7 +910,7 @@ function leerVenta(f) {
   } else { FACTURA_CAMPOS.forEach(k => { p[k] = null; }); }
 
   p.notas = val('notas') || null;
-  return { p, errs, archivo };
+  return { p, errs };
 }
 
 function marcarErrores(f, errs) {
@@ -896,32 +928,18 @@ function marcarErrores(f, errs) {
   (primero || box).scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-async function subirArchivoEnvio(file) {
-  const path = S.user.id + '/' + uuid() + '/' + nombreSeguro(file.name);
-  const { error } = await sb.storage.from('envios').upload(path, file, { contentType: tipoArchivo(file), upsert: false });
-  if (error) throw error;
-  return path;
-}
-
 async function guardarVenta(f) {
   const edit = S.editando;
-  const { p, errs, archivo } = leerVenta(f);
+  const { p, errs } = leerVenta(f);
   marcarErrores(f, errs);
   if (errs.length) return;
   const box = $('[data-errores]', f);
   await busy(f.querySelector('[type=submit]'), async () => {
-    let subido = null;
-    if (archivo) { subido = await subirArchivoEnvio(archivo); p.envio_archivo = subido; }
-    let res;
-    try {
-      res = edit
-        ? await sb.from('ventas').update(p).eq('id', edit.id).select().single()
-        : await sb.from('ventas').insert(p).select().single();
-      if (res.error) throw res.error;
-    } catch (e) {
-      if (subido) await sb.storage.from('envios').remove([subido]);
-      throw e;
-    }
+    const res = edit
+      ? await sb.from('ventas').update(p).eq('id', edit.id).select().single()
+      : await sb.from('ventas').insert(p).select().single();
+    if (res.error) throw res.error;
+    // si una venta vieja con captura de envío pasó a retiro, la captura ya no hace falta
     const viejo = edit && edit.envio_archivo;
     if (viejo && viejo !== res.data.envio_archivo) await sb.storage.from('envios').remove([viejo]);
     S.cache.set(res.data.id, res.data);
@@ -937,7 +955,7 @@ function mostrarExito(v, fueEdicion) {
   window.scrollTo(0, 0);
   $('#view').innerHTML = '<div class="card success"><div class="bigcheck">✓</div>' +
     '<h1>Venta #' + v.id + (fueEdicion ? ' actualizada' : ' cargada') + '</h1>' +
-    '<p class="muted">' + esc(v.producto) + ' · ' + esc(v.cliente_nombre) + ' · ' + fmtARS(v.monto_cobrado) + '</p>' +
+    '<p class="muted">' + esc(nombreProducto(v)) + ' · ' + esc(v.cliente_nombre) + ' · ' + fmtARS(v.monto_cobrado) + '</p>' +
     (fueEdicion ? '' :
       '<div class="reminder"><b>Ahora, en Clientify:</b><ol>' +
       '<li>Que sea una <b>oportunidad nueva</b> (no reutilices una vieja).</li>' +
@@ -954,13 +972,15 @@ function mostrarExito(v, fueEdicion) {
 /* =====================================================================
    LISTAS DE VENTAS
    ===================================================================== */
+const nombreProducto = v => (v.cantidad > 1 ? v.cantidad + ' × ' : '') + v.producto;
+
 function chipsVenta(v) {
   const c = [];
   if (v.anulada) c.push('<span class="chip bad">Anulada</span>');
   if (v.entrega_tipo === 'retiro') c.push('<span class="chip">Retira el cliente</span>');
   else {
     const k = { pendiente: 'warn', pagado: 'info', despachado: 'info', entregado: 'ok' }[v.envio_estado] || '';
-    c.push('<span class="chip ' + k + '">Envío: ' + esc((ENVIO_ESTADOS[v.envio_estado] || v.envio_estado).toLowerCase()) + '</span>');
+    c.push('<span class="chip ' + k + '">' + esc(textoQuien(v)) + ': ' + esc((ENVIO_ESTADOS[v.envio_estado] || v.envio_estado).toLowerCase()) + '</span>');
   }
   if (v.factura_estado === 'pendiente') c.push('<span class="chip warn">Factura pendiente</span>');
   if (v.factura_estado === 'emitida') c.push('<span class="chip ok">Factura lista</span>');
@@ -974,7 +994,7 @@ function itemVenta(v, extra) {
     '<div class="item-top"><span class="pid">#' + v.id + '</span><span>' + fmtFechaCorta(v.fecha) + '</span>' +
     (S.admin ? '<span>· ' + esc(nombreCloser(v.closer_id)) + '</span>' : '') +
     '<span class="amt">' + fmtARS(v.monto_cobrado) + '</span></div>' +
-    '<div class="item-main"><b>' + esc(v.producto) + '</b> · ' + esc(v.cliente_nombre) + '</div>' +
+    '<div class="item-main"><b>' + esc(nombreProducto(v)) + '</b> · ' + esc(v.cliente_nombre) + '</div>' +
     chipsVenta(v) + (extra || '') + '</div>';
 }
 const vacio = txt => '<div class="empty">' + esc(txt) + '</div>';
@@ -1058,6 +1078,14 @@ function botonSubirFactura(v, texto) {
     '<input type="file" accept="application/pdf,image/jpeg,image/png" data-factura="' + v.id + '"></label>';
 }
 
+const AYUDA_PEGAR = '<details class="ayuda"><summary>Cómo pegarlas en tu Excel</summary><ol>' +
+  '<li>En el archivo descargado, seleccioná desde <b>A2</b> hasta la columna <b>W</b> de la última fila y copiá. Las columnas automáticas están ocultas, pero se copian igual.</li>' +
+  '<li>En tu Excel, hoja VENTAS, hacé clic en la columna <b>B</b> (Fecha) de la primera fila vacía.</li>' +
+  '<li>Inicio → Pegar → Pegado especial → <b>Valores</b> y <b>Saltar blancos</b> → Aceptar. Así no se pisan las fórmulas.</li>' +
+  '<li>Guardá, cerrá y volvé a abrir el Excel: la macro fija costo, comisión y precio publicado.</li>' +
+  '<li>Completá Costos Extra si hace falta y marcá las ventas como pasadas.</li></ol>' +
+  '<p class="muted" style="margin:6px 0 0">Una venta de varias unidades sale en un renglón por unidad, con el cobro repartido en partes iguales.</p></details>';
+
 async function viewPendientes() {
   const tok = ++S.tok;
   $('#view').innerHTML = '<h1>Pendientes</h1><div id="pend"><div class="loading">Cargando…</div></div>';
@@ -1091,7 +1119,7 @@ async function viewPendientes() {
     '<div class="sec-title"><h2>Para pasar al Excel (' + ex.data.length + ')</h2></div>' +
     (excel
       ? '<div class="btns" style="margin:0 0 12px"><button class="btn sm" data-act="exportarPend" data-busy="Armando…">Descargar Excel de estas ' + ex.data.length + '</button>' +
-        '<button class="btn sec sm" data-act="marcarTodas">Marcarlas como pasadas</button></div><div class="list">' + excel + '</div>'
+        '<button class="btn sec sm" data-act="marcarTodas">Marcarlas como pasadas</button></div>' + AYUDA_PEGAR + '<div class="list">' + excel + '</div>'
       : vacio('Todo está pasado al Excel.'));
 }
 
@@ -1126,7 +1154,7 @@ function detalleHtml(v) {
     (S.admin ? fila('Vendedor', esc(nombreCloser(v.closer_id))) : '') +
     fila('Cliente', esc(v.cliente_nombre)) +
     fila('Teléfono', v.cliente_telefono ? '<a href="tel:' + esc(v.cliente_telefono.replace(/[^\d+]/g, '')) + '">' + esc(v.cliente_telefono) + '</a>' : '') +
-    fila('Producto', esc(v.producto)) + '</dl>';
+    fila('Producto', esc(v.producto)) + fila('Unidades', String(v.cantidad || 1)) + '</dl>';
 
   h += '<h3>Cobro</h3><dl class="kv">' +
     fila('Pagó el cliente', fmtARS(v.monto_cobrado)) +
@@ -1137,9 +1165,9 @@ function detalleHtml(v) {
 
   h += '<h3>Entrega</h3><dl class="kv">';
   if (v.entrega_tipo === 'retiro') {
-    h += fila('Tipo', 'Retira el cliente') + fila('Lugar', esc(v.retiro_lugar)) + fila('Fecha estimada', fmtFecha(v.retiro_fecha));
+    h += fila('Se encarga', 'Retira el cliente') + fila('Lugar', esc(v.retiro_lugar)) + fila('Fecha estimada', fmtFecha(v.retiro_fecha));
   } else {
-    h += fila('Tipo', 'Envío por Andreani') + fila('Estado', esc(ENVIO_ESTADOS[v.envio_estado] || v.envio_estado)) +
+    h += fila('Se encarga', esc(textoQuien(v))) + fila('Estado', esc(ENVIO_ESTADOS[v.envio_estado] || v.envio_estado)) +
       fila('Seguimiento', esc(v.envio_seguimiento)) +
       fila('Destinatario', esc(v.envio_destinatario)) + fila('DNI', esc(v.envio_dni)) + fila('Teléfono', esc(v.envio_telefono)) +
       fila('Dirección', esc(v.envio_direccion)) + fila('Localidad', esc(v.envio_localidad)) + fila('Provincia', esc(v.envio_provincia)) +
@@ -1307,50 +1335,59 @@ function cargarXLSX() {
 }
 const serialExcel = f => { const [y, m, d] = f.split('-').map(Number); return (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000; };
 
-function notasParaExcel(v) {
-  return ['Portal #' + v.id,
-    v.hubo_descuento ? 'Desc. $ ' + fmtNum(v.descuento_monto) + ': ' + v.descuento_motivo : '',
+function notasParaExcel(v, i, n) {
+  return ['Portal #' + v.id + (n > 1 ? ' (unidad ' + i + ' de ' + n + ')' : ''),
+    v.hubo_descuento ? 'Desc. $ ' + fmtNum(v.descuento_monto) + (n > 1 ? ' en total' : '') + ': ' + v.descuento_motivo : '',
     (esUSD(v.cobro1_cuenta) || esUSD(v.cobro2_cuenta)) ? 'OJO: cobro en US$, revisar monto' : '',
     v.notas || ''].filter(Boolean).join(' · ');
 }
 
-// Columnas B a X de la hoja VENTAS, en el mismo orden. Las que tienen fórmula en tu Excel van vacías.
+// Reparte un monto en n partes que suman exacto (en pesos enteros si el monto es entero; si no, en centavos).
+function repartir(total, n) {
+  if (total == null || total === '' || isNaN(total)) return new Array(n).fill(null);
+  const t = Number(total), paso = Number.isInteger(t) ? 1 : 0.01;
+  const unidades = Math.round(t / paso), base = Math.floor(unidades / n), resto = unidades - base * n;
+  return Array.from({ length: n }, (_, i) => Math.round((base + (i < resto ? 1 : 0)) * paso * 100) / 100);
+}
+
+// Costo Logística por unidad (regla en LOGISTICA). null = no se sabe quién entrega: queda vacío para completar a mano.
+function costoLogistico(v) {
+  const quien = quienDe(v);
+  if (!quien) return null;
+  if (!LOGISTICA.quien.includes(quien)) return 0;
+  const prod = S.productos.find(p => p.nombre === v.producto);
+  if (!LOGISTICA.proveedor.test(v.producto + ' ' + (prod && prod.marca || ''))) return 0;
+  const modelo = (String(v.producto).match(/(\d{3})\s*$/) || [])[1];
+  return LOGISTICA.modelosAlto.includes(modelo) ? LOGISTICA.alto : LOGISTICA.bajo;
+}
+const quienParaExcel = v => { const q = QE(quienDe(v)); return q ? q[3] : (v.quien_entrega || null); };
+
+// Columnas B a X de la hoja VENTAS, en el mismo orden, para pegar de una vez.
+// Las verdes (automáticas en tu Excel) van vacías y ocultas: solo se ven las naranjas, las que se completan a mano.
 const COLS_VENTAS = ['Fecha', 'Cliente', 'Vendedor', 'Producto', 'Proveedor', 'Precio Publicado ($)', 'Monto Cobro 1 ($)',
   'Cuenta Cobro 1', 'Monto Cobro 2 ($)', 'Cuenta Cobro 2', 'Total Venta ($)', 'Costo Producto ($)', 'Costo Envío ($)',
   'Costo Logística ($)', 'Costos Extra ($)', 'Aclaración Costos', 'Comisión %', 'Base Comisión ($)', 'Comisión Closer ($)',
   'Utilidad Bruta ($)', 'Quien entrega', '', 'Notas'];
+const COLS_AUTOMATICAS = [4, 5, 10, 11, 16, 17, 18, 19];   // F, G, L, M, R, S, T, U del Excel
+const COLS_PLATA = [6, 8, 12, 13];                          // H, J, N, O
 
-function filaPegar(v) {
-  const r = new Array(COLS_VENTAS.length).fill(null);
-  r[0] = serialExcel(v.fecha); r[1] = v.cliente_nombre; r[2] = nombreCloser(v.closer_id); r[3] = v.producto;
-  r[6] = num(v.cobro1_recibido); r[7] = v.cobro1_cuenta;
-  r[8] = num(v.cobro2_recibido); r[9] = v.cobro2_cuenta || null;
-  r[12] = num(v.envio_costo);
-  r[20] = v.entrega_tipo === 'retiro' ? 'Retira cliente' : null;
-  r[22] = notasParaExcel(v);
-  return r;
+// Un renglón por unidad: el cobro y el costo de envío se reparten en partes iguales.
+function filasPegar(v) {
+  const n = Math.max(1, Number(v.cantidad) || 1);
+  const c1 = repartir(num(v.cobro1_recibido), n), c2 = repartir(num(v.cobro2_recibido), n), env = repartir(num(v.envio_costo), n);
+  const logistica = costoLogistico(v), quien = quienParaExcel(v);
+  return Array.from({ length: n }, (_, i) => {
+    const r = new Array(COLS_VENTAS.length).fill(null);
+    r[0] = serialExcel(v.fecha); r[1] = v.cliente_nombre; r[2] = nombreCloser(v.closer_id); r[3] = v.producto;
+    r[6] = c1[i]; r[7] = v.cobro1_cuenta;
+    r[8] = c2[i]; r[9] = v.cobro2_cuenta || null;
+    r[12] = env[i];
+    r[13] = logistica;
+    r[20] = quien;
+    r[22] = notasParaExcel(v, i + 1, n);
+    return r;
+  });
 }
-
-const COLS_DETALLE = [
-  ['ID portal', v => v.id], ['Fecha', v => serialExcel(v.fecha)], ['Vendedor', v => nombreCloser(v.closer_id)],
-  ['Cliente', v => v.cliente_nombre], ['Teléfono cliente', v => v.cliente_telefono], ['Producto', v => v.producto],
-  ['Pagó el cliente ($)', v => num(v.monto_cobrado)], ['Descuento ($)', v => v.hubo_descuento ? num(v.descuento_monto) : null],
-  ['Motivo descuento', v => v.descuento_motivo], ['Cuenta 1', v => v.cobro1_cuenta], ['Entró en cuenta 1', v => num(v.cobro1_recibido)],
-  ['Cuenta 2', v => v.cobro2_cuenta], ['Entró en cuenta 2', v => num(v.cobro2_recibido)],
-  ['Comisiones de cobro ($)', v => (esUSD(v.cobro1_cuenta) || esUSD(v.cobro2_cuenta)) ? null : Math.round((Number(v.monto_cobrado) - Number(v.cobro1_recibido) - Number(v.cobro2_recibido || 0)) * 100) / 100],
-  ['Entrega', v => v.entrega_tipo === 'retiro' ? 'Retira el cliente' : 'Envío'], ['Lugar de retiro', v => v.retiro_lugar],
-  ['Fecha de retiro', v => v.retiro_fecha ? serialExcel(v.retiro_fecha) : null],
-  ['Destinatario', v => v.envio_destinatario], ['DNI destinatario', v => v.envio_dni], ['Tel. destinatario', v => v.envio_telefono],
-  ['Dirección', v => v.envio_direccion], ['Localidad', v => v.envio_localidad], ['Provincia', v => v.envio_provincia], ['CP', v => v.envio_cp],
-  ['Link de envío', v => v.envio_link], ['Archivo de envío', v => v.envio_archivo ? 'Sí (ver en el portal)' : null],
-  ['Aclaraciones envío', v => v.envio_notas], ['Estado envío', v => v.entrega_tipo === 'envio' ? ENVIO_ESTADOS[v.envio_estado] : null],
-  ['Seguimiento', v => v.envio_seguimiento], ['Costo envío ($)', v => num(v.envio_costo)],
-  ['Factura', v => ({ no_solicitada: 'No pidió', pendiente: 'Pendiente', emitida: 'Emitida' })[v.factura_estado]],
-  ['Condición IVA', v => v.factura_condicion_iva], ['Nombre / razón social', v => v.factura_razon_social], ['CUIT / DNI', v => v.factura_cuit_dni],
-  ['Mail factura', v => v.factura_email], ['Domicilio fiscal', v => v.factura_domicilio], ['Aclaraciones factura', v => v.factura_notas],
-  ['Notas', v => v.notas], ['Nota de administración', v => v.notas_admin],
-  ['Pasada al Excel', v => v.en_excel ? 'Sí' : 'No'], ['Anulada', v => v.anulada ? 'Sí' : 'No'],
-];
 
 function formatoColumna(X, ws, col, filas, z) {
   for (let r = 1; r <= filas; r++) {
@@ -1361,45 +1398,22 @@ function formatoColumna(X, ws, col, filas, z) {
 
 async function exportarExcel(ventas, sufijo) {
   if (!ventas || !ventas.length) return toast('No hay ventas para exportar.', 'bad');
+  const pegar = ventas.filter(v => !v.anulada).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
+  if (!pegar.length) return toast('Son todas ventas anuladas: no hay nada para pasar al Excel.', 'bad');
   await cargarXLSX();
   const X = window.XLSX;
-  const orden = ventas.slice().sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
-  const pegar = orden.filter(v => !v.anulada);
+  const filas = [].concat(...pegar.map(filasPegar));
 
-  const ws1 = X.utils.aoa_to_sheet([COLS_VENTAS].concat(pegar.map(filaPegar)));
-  formatoColumna(X, ws1, 0, pegar.length, 'dd/mm/yyyy');
-  [6, 8, 12].forEach(c => formatoColumna(X, ws1, c, pegar.length, '#,##0.##'));
-  ws1['!cols'] = COLS_VENTAS.map((h, i) => ({ wch: i === 22 ? 50 : Math.max(10, h.length + 2) }));
-
-  const ws2 = X.utils.aoa_to_sheet([COLS_DETALLE.map(c => c[0])].concat(orden.map(v => COLS_DETALLE.map(c => { const x = c[1](v); return x === undefined || x === '' ? null : x; }))));
-  formatoColumna(X, ws2, 1, orden.length, 'dd/mm/yyyy');
-  formatoColumna(X, ws2, 16, orden.length, 'dd/mm/yyyy');
-  [6, 7, 10, 12, 13, 29].forEach(c => formatoColumna(X, ws2, c, orden.length, '#,##0.##'));
-  ws2['!cols'] = COLS_DETALLE.map(c => ({ wch: Math.max(10, c[0].length + 2) }));
-
-  const pasos = [
-    ['Cómo pasar estas ventas a tu Excel'],
-    [''],
-    ['1. En la hoja "Para pegar en VENTAS", seleccioná desde A2 hasta la columna W de la última fila con datos y copiá (Ctrl+C).'],
-    ['2. En tu Excel, hoja VENTAS, hacé clic en la columna B (Fecha) de la primera fila vacía.'],
-    ['3. Inicio → Pegar → Pegado especial… → marcá "Valores" y también "Saltar blancos" → Aceptar.'],
-    ['   "Saltar blancos" deja intactas las fórmulas de ID, Proveedor, Precio Publicado, Total, Costo, Comisión y Utilidad.'],
-    ['4. Guardá, cerrá y volvé a abrir el Excel: la macro fija el costo, la comisión y el precio publicado de las ventas nuevas.'],
-    ['5. Completá a mano lo que falte (Costo Logística, Costos Extra, Quién entrega en los envíos).'],
-    ['6. En el portal, marcá esas ventas como "pasadas al Excel".'],
-    [''],
-    ['"Monto Cobro" es lo que efectivamente entró en cada cuenta (después de las comisiones de cobro).'],
-    ['Lo que pagó el cliente y la diferencia están en la hoja "Detalle portal". Las ventas anuladas no van en la hoja para pegar.'],
-  ];
-  const ws3 = X.utils.aoa_to_sheet(pasos);
-  ws3['!cols'] = [{ wch: 110 }];
+  const ws = X.utils.aoa_to_sheet([COLS_VENTAS].concat(filas));
+  formatoColumna(X, ws, 0, filas.length, 'dd/mm/yyyy');
+  COLS_PLATA.forEach(c => formatoColumna(X, ws, c, filas.length, '#,##0.##'));
+  ws['!cols'] = COLS_VENTAS.map((h, i) => COLS_AUTOMATICAS.includes(i) ? { hidden: true, wch: 10 } : { wch: i === 22 ? 50 : Math.max(10, h.length + 2) });
 
   const wb = X.utils.book_new();
-  X.utils.book_append_sheet(wb, ws1, 'Para pegar en VENTAS');
-  X.utils.book_append_sheet(wb, ws2, 'Detalle portal');
-  X.utils.book_append_sheet(wb, ws3, 'Cómo pegar');
+  X.utils.book_append_sheet(wb, ws, 'Para pegar en VENTAS');
   X.writeFile(wb, 'ventas_portal_' + sufijo + '.xlsx');
-  toast('Excel descargado (' + pegar.length + (pegar.length === 1 ? ' venta' : ' ventas') + ').');
+  const u = filas.length, nv = pegar.length;
+  toast('Excel descargado: ' + nv + (nv === 1 ? ' venta' : ' ventas') + (u !== nv ? ', ' + u + ' renglones' : '') + '.');
 }
 
 /* =====================================================================
